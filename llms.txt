@@ -1,5 +1,5 @@
 # Deepnong
-> Find the lamp within you. Try every possible way. Products by dan0203.
+> The way in is the way through. Products by dan0203.
 
 ## Products
 - [Polygon Rain](https://abc940121.github.io/polygon-rain/): free browser game. Merge falling shapes before they overflow.
