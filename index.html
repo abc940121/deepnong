@@ -39,6 +39,10 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .tunnel .hero .tag,.tunnel .frame p{color:var(--bone)}
 .tunnel .end{color:var(--ink);padding:0}
 .tunnel .end .tag{color:var(--ink)}
+.tunnel .end{text-shadow:none}
+.tunnel .hero .hint{position:absolute;left:0;right:0;margin:0}
+.mail{display:block;margin-top:40vh;font-size:11px;color:var(--ash);opacity:.5;text-decoration:none}
+.tunnel .mail{position:absolute;left:0;right:0;top:calc(100% + 30vh);margin:0;color:var(--ink);opacity:.38}
 </style>
 </head>
 <body>
@@ -62,6 +66,7 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
   <section class="layer end">
     <h2>Deepnong</h2>
     <p class="tag">What you love is still there.</p>
+    <a class="mail" href="mailto:daniel940121@gmail.com">daniel940121@gmail.com</a>
   </section>
 </main>
 <script>
@@ -98,7 +103,8 @@ function place(p){
     var dx=(i===0||last)?0:(i%2?-side:side)*s;
     l.style.visibility=o>.01?"visible":"hidden";l.style.opacity=o;l.style.zIndex=1000-Math.round(Math.abs(d)/10);
     l.style.pointerEvents=o>.55?"auto":"none";
-    l.style.transform="translate(-50%,-50%) translate("+dx+"px,0) scale("+s+")";
+    if(i===0){var R0=Math.max(W,H)*.09,lift=R0+12;l.style.transformOrigin="50% calc(100% + "+lift+"px)";l.style.transform="translate(-50%,calc(-100% - "+lift+"px)) scale("+s+")";l.querySelector(".hint").style.top="calc(100% + "+(lift+R0+12)+"px)"}
+    else l.style.transform="translate(-50%,-50%) translate("+dx+"px,0) scale("+s+")";
   });
 }
 function frame(){raf=0;var p=prog();draw(p);place(p)}
