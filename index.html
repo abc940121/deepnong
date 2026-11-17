@@ -4,115 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Deepnong</title>
-<meta name="description" content="Deepnong. The way in is the way through. A tunnel of products by dan0203.">
+<meta name="description" content="Deepnong. The way in is the way through. Works by dan0203.">
 <style>
-/* Layout: a fixed stage; scrolling moves the viewer down a dark tunnel toward one light. */
-:root{--void:#050507;--ash:#a9a4a0;--bone:#efe9df;--light:#fff6e4;--glow:255,236,196;--ink:#231d14;
---display:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--body:"Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:dark}
+/* The site is a near-death experience: stillness, the dark passage, a life review (the works),
+   the light (support + contact), the border, and the return. Scrolling moves you through it. */
+:root{--void:#050507;--ash:#a9a4a0;--bone:#efe9df;--light:#fff6e4;--glow:255,236,196;--ink:#231d14;--sig:#9fe8d8;
+--display:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--body:"Segoe UI",system-ui,-apple-system,sans-serif;
+--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--void);color:var(--bone);font:400 17px/1.5 var(--body);overflow-x:hidden}
-a{color:inherit}a:focus-visible{outline:2px solid var(--light);outline-offset:4px}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid var(--light);outline-offset:4px}
 h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 #c{display:none}
-/* Without script or with reduced motion: a plain readable column */
-.layer{max-width:420px;margin:0 auto;padding:12vh max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));text-align:center}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+
+/* menu: thin, always there, plain words; each item is a stop on the passage */
+header{position:fixed;top:0;left:0;right:0;z-index:2000;display:flex;justify-content:space-between;align-items:center;
+ padding:14px max(16px,env(safe-area-inset-right));mix-blend-mode:difference;color:#fff}
+.brand{font-family:var(--display);font-size:18px;letter-spacing:.08em;text-decoration:none}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:22px}
+nav a{text-decoration:none;font-size:14px;letter-spacing:.1em;opacity:.7;transition:opacity .2s}
+nav a:hover,nav a.on{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.meter{position:fixed;left:max(14px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:2000;height:38vh;width:1px;background:rgba(var(--glow),.18);display:none}
+.meter i{position:absolute;left:-2px;width:5px;height:5px;border-radius:50%;background:var(--light);box-shadow:0 0 10px rgba(var(--glow),.9)}
+
+/* plain readable column (no script or reduced motion) */
+.layer{max-width:420px;margin:0 auto;padding:12vh 16px 0;text-align:center}
 .hero h1{font-size:clamp(46px,13vw,104px);letter-spacing:.04em;line-height:1}
 .tag{color:var(--ash);margin:18px auto 0;max-width:30ch;font-size:clamp(17px,2.4vw,21px)}
-.hint{color:var(--ash);font-size:14px;letter-spacing:.14em;margin-top:44px}
+.hint{color:var(--ash);margin-top:44px}
+.stage-label{color:var(--sig);opacity:.8;margin-bottom:14px}
 .frame{display:block;text-decoration:none}
 .frame figure{margin:0;aspect-ratio:4/3;overflow:hidden;background:#0d0d10;border:1px solid rgba(var(--glow),.28);box-shadow:0 0 50px rgba(var(--glow),.13)}
 .frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:bottom}
 .frame h2{font-size:27px;margin-top:14px}
 .frame p{margin:4px 0 0;color:var(--ash);font-size:15px}
-.frame .go{color:var(--light);font-size:14px;letter-spacing:.08em;margin-top:8px}
+.frame .go{color:var(--light);margin-top:10px}
+.frame .when{color:var(--ash);opacity:.7;margin-top:12px}
 .empty figure{border-style:dashed;border-color:rgba(var(--glow),.16);box-shadow:none}
 .empty h2{color:var(--ash)}
+.links{list-style:none;padding:0;margin:22px auto 0;display:grid;gap:10px;max-width:340px}
+.links a,.links span{display:block;padding:12px 16px;border:1px solid currentColor;text-decoration:none;letter-spacing:.06em}
+.links span{opacity:.5;border-style:dashed}
 .end{padding-bottom:12vh}
 .end h2{font-size:clamp(28px,6vw,52px);line-height:1.15}
-.end nav{margin-top:24px;font-size:16px;letter-spacing:.06em}
-/* Tunnel mode, switched on by script */
+.border-line{width:min(60vw,420px);height:1px;margin:28px auto;background:currentColor;opacity:.35}
+.back{background:none;border:1px solid currentColor;color:inherit;font:inherit;padding:10px 18px;cursor:pointer;margin-top:10px}
+
+/* the passage, switched on by script */
 .tunnel #c{display:block;position:fixed;inset:0;width:100%;height:100%}
+.tunnel .meter{display:block}
 .tunnel #stage{position:fixed;inset:0;overflow:hidden}
 .tunnel .layer{position:absolute;left:50%;top:50%;width:min(76vw,400px);max-width:none;margin:0;padding:0;will-change:transform,opacity;visibility:hidden}
-.tunnel .hero,.tunnel .end{width:min(92vw,820px)}
+.tunnel .hero,.tunnel .end,.tunnel .lightstop{width:min(92vw,820px)}
 .tunnel .hero,.tunnel .frame h2,.tunnel .frame p{text-shadow:0 0 12px #050507,0 0 4px #050507,0 1px 2px #050507}
 .tunnel .hero .tag,.tunnel .frame p{color:var(--bone)}
-.tunnel .end{color:var(--ink);padding:0}
-.tunnel .end .tag{color:var(--ink)}
-.tunnel .end{text-shadow:none}
-.tunnel .hero .hint{position:absolute;left:0;right:0;margin:0}
-.mail{display:block;margin-top:40vh;font-size:11px;color:var(--ash);opacity:.5;text-decoration:none}
-.tunnel .mail{position:absolute;left:0;right:0;top:calc(100% + 30vh);margin:0;color:var(--ink);opacity:.38}
+.tunnel .lightstop,.tunnel .end{color:var(--ink);text-shadow:none}
+.tunnel .lightstop .tag,.tunnel .end .tag{color:var(--ink)}
+.tunnel .lightstop .stage-label,.tunnel .end .stage-label{color:var(--ink);opacity:.55}
+/* life review: each work arrives like a memory flash */
+.tunnel .frame.flash figure{animation:flash .9s ease-out}
+@keyframes flash{0%{filter:brightness(2.6) saturate(0)}100%{filter:none}}
+@media (max-width:640px){nav ul{gap:14px}nav a{font-size:13px}.brand{font-size:16px}}
 </style>
 </head>
 <body>
+<header>
+  <a class="brand" href="#" data-go="0">Deepnong</a>
+  <nav aria-label="Main"><ul>
+    <li><a href="#works" data-go="works">Works</a></li>
+    <li><a href="#support" data-go="support">Support</a></li>
+    <li><a href="#contact" data-go="contact">Contact</a></li>
+  </ul></nav>
+</header>
+<div class="meter" aria-hidden="true"><i></i></div>
 <canvas id="c" aria-hidden="true"></canvas>
 <main id="stage">
-  <section class="layer hero">
+  <section class="layer hero" data-stop="top">
     <h1>Deepnong</h1>
     <p class="tag">The way in is the way through.</p>
-    <p class="hint">SCROLL TOWARD THE LIGHT</p>
+    <p class="hint mono">let go &middot; scroll</p>
   </section>
-  <section class="layer">
-    <a class="frame" href="https://deepnong.itch.io/duobianxingyu">
-      <figure><img src="images/polygon-rain.png" alt="Polygon Rain: numbered shapes piling up in a dark field"></figure>
-      <h2>Polygon Rain</h2>
-      <p>Merge falling shapes before they overflow. Sixty seconds.</p>
-      <p class="go">PLAY &rarr;</p>
-    </a>
+  <!-- works (life review) are inserted here from data/works.json -->
+  <section class="layer lightstop" id="support" data-stop="support">
+    <p class="stage-label mono">the light</p>
+    <h2>If something here stayed with you</h2>
+    <ul class="links" data-group="pay"></ul>
   </section>
-  <section class="layer"><div class="frame empty"><figure></figure><h2>Not lit yet</h2><p>The next product goes here.</p></div></section>
-  <section class="layer"><div class="frame empty"><figure></figure><h2>Not lit yet</h2><p>The next product goes here.</p></div></section>
-  <section class="layer end">
+  <section class="layer lightstop" id="contact" data-stop="contact">
+    <p class="stage-label mono">a voice in the light</p>
+    <h2>Speak to me</h2>
+    <ul class="links" data-group="contact"></ul>
+  </section>
+  <section class="layer end" data-stop="end">
+    <div class="border-line"></div>
     <h2>Deepnong</h2>
     <p class="tag">What you love is still there.</p>
-    <a class="mail" href="mailto:daniel940121@gmail.com">daniel940121@gmail.com</a>
+    <button class="back mono" type="button">return</button>
   </section>
 </main>
 <script>
 (function(){
-if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var root=document.documentElement;root.classList.add("tunnel");
-var layers=[].slice.call(document.querySelectorAll(".layer")),n=layers.length,GAP=1000,F=520,END=(n-1)*GAP;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var preview=/[?&]draft=1/.test(location.search),stage=document.getElementById("stage"),lightAt=document.getElementById("support");
+function j(u){return fetch(u).then(function(r){return r.json()}).catch(function(){return[]})}
+Promise.all([j("data/works.json"),j("data/links.json")]).then(function(d){
+  var ws=d[0].filter(function(w){return w.status==="lit"||w.status==="draft"});
+  ws.sort(function(a,b){return (b.date||"").localeCompare(a.date||"")}); // life review runs backward in time
+  ws.forEach(function(w,i){
+    var s=document.createElement("section");s.className="layer";if(i===0){s.id="works";s.dataset.stop="works"}
+    if(w.status==="lit"||preview)
+      s.innerHTML='<a class="frame" href="'+esc(w.link)+'"><figure>'+(w.image?'<img src="'+esc(w.image)+'" alt="'+esc(w.title)+'">':'')+'</figure><h2>'+esc(w.title)+'</h2><p>'+esc(w.line)+'</p><p class="go mono">'+esc(w.cta||"open")+' &rarr;</p><p class="when mono">'+esc((w.date||"").slice(0,7))+'</p></a>';
+    else s.innerHTML='<div class="frame empty"><figure></figure><h2>Not lit yet</h2><p>The next work goes here.</p></div>';
+    stage.insertBefore(s,lightAt);
+  });
+  document.querySelectorAll(".links").forEach(function(ul){
+    ul.innerHTML=d[1].filter(function(l){return l.group===ul.dataset.group}).map(function(l){
+      return l.url?'<li><a href="'+esc(l.url)+'">'+esc(l.label)+'</a></li>':'<li><span>'+esc(l.label)+'</span></li>'}).join("");
+  });
+  start();
+});
+
+function start(){
+var root=document.documentElement,layers=[].slice.call(document.querySelectorAll(".layer")),n=layers.length;
+var stops={};layers.forEach(function(l,i){if(l.dataset.stop)stops[l.dataset.stop]=i});
+var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function go(i){if(still){layers[i].scrollIntoView();return}scrollTo({top:i/(n-1)*(root.scrollHeight-innerHeight),behavior:"smooth"})}
+document.querySelectorAll("[data-go]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var k=a.dataset.go;go(k==="0"?0:stops[k])})});
+document.querySelector(".back").addEventListener("click",function(){scrollTo({top:0,behavior:still?"auto":"smooth"})});
+if(still)return;
+root.classList.add("tunnel");
+var GAP=1000,F=520,END=(n-1)*GAP,LIGHT=stops.support/(n-1);
 var spacer=document.createElement("div");spacer.style.height=(n*110)+"vh";document.body.appendChild(spacer);
-var cv=document.getElementById("c"),x=cv.getContext("2d"),W,H,raf=0;
+var cv=document.getElementById("c"),x=cv.getContext("2d"),W,H,raf=0,navA=[].slice.call(document.querySelectorAll("nav a")),dot=document.querySelector(".meter i"),seen={};
 function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);queue()}
 function prog(){var m=root.scrollHeight-innerHeight;return m>0?Math.min(1,Math.max(0,scrollY/m)):0}
 function draw(p){
-  var cam=p*END,cx=W/2,cy=H/2,base=Math.max(W,H)*.62;
+  var cam=p*END,cx=W/2,cy=H/2,base=Math.max(W,H)*.62,q=Math.min(1,p/LIGHT);
   x.fillStyle="#050507";x.fillRect(0,0,W,H);
-  // tunnel ribs, spaced in depth so they rush past as the viewer moves
+  // stillness: at the very start the view floats slightly above, then sinks into the passage
+  var lift=(1-Math.min(1,p*6))*H*.06;cy+=lift;
   x.lineWidth=1;var step=170,first=Math.floor(cam/step);
   for(var i=first+34;i>=first;i--){var d=i*step-cam+F*.15;if(d<=0)continue;var s=F/(d+F*.15),r=base*s;
-    var a=Math.min(.34,.05+s*.42)*(1-p*.7);
+    var a=Math.min(.34,.05+s*.42)*(1-q*.75);
     x.strokeStyle="rgba(255,236,196,"+a+")";x.beginPath();x.ellipse(cx,cy,r*1.05,r,0,0,6.2832);x.stroke()}
-  // the one light: small at first, then it takes the whole screen
-  var e=Math.pow(p,3.2),R=Math.max(W,H)*(.09+1.5*e),g=x.createRadialGradient(cx,cy,0,cx,cy,R);
+  // the light: far and small, then it fills everything once you reach it
+  var e=Math.pow(q,3.2),R=Math.max(W,H)*(.09+1.5*e),g=x.createRadialGradient(cx,cy,0,cx,cy,R);
   g.addColorStop(0,"rgba(255,250,238,1)");g.addColorStop(.12+.55*e,"rgba(255,240,208,"+(.75+.25*e)+")");g.addColorStop(1,"rgba(255,236,196,0)");
   x.fillStyle=g;x.fillRect(0,0,W,H);
-  var w=Math.max(0,(p-.86)/.12);if(w>0){x.fillStyle="rgba(255,246,228,"+Math.min(1,w)+")";x.fillRect(0,0,W,H)}
+  var w=Math.max(0,(q-.86)/.12);if(w>0){x.fillStyle="rgba(255,246,228,"+Math.min(1,w)+")";x.fillRect(0,0,W,H)}
 }
 function place(p){
-  var cam=p*END,side=W<700?0:Math.min(W*.2,250);
+  var cam=p*END,side=W<700?0:Math.min(W*.2,250),cur=Math.round(p*(n-1));
   layers.forEach(function(l,i){
-    var d=i*GAP-cam,last=i===n-1,s,o;
+    var d=i*GAP-cam,last=i===n-1,flat=i===0||l.classList.contains("lightstop")||last,s,o;
     if(i===0){s=1+Math.max(0,-d)/500;o=1+d/420}
     else if(last){s=F/(Math.max(d,0)+F);o=1-Math.max(d,0)/300}
     else{s=F/(Math.max(d,-330)+F);o=d>0?1-d/(GAP*.9):1+d/300}
     o=Math.max(0,Math.min(1,o));
-    var dx=(i===0||last)?0:(i%2?-side:side)*s;
+    var dx=flat?0:(i%2?-side:side)*s;
     l.style.visibility=o>.01?"visible":"hidden";l.style.opacity=o;l.style.zIndex=1000-Math.round(Math.abs(d)/10);
     l.style.pointerEvents=o>.55?"auto":"none";
-    if(i===0){var R0=Math.max(W,H)*.09,lift=R0+12;l.style.transformOrigin="50% calc(100% + "+lift+"px)";l.style.transform="translate(-50%,calc(-100% - "+lift+"px)) scale("+s+")";l.querySelector(".hint").style.top="calc(100% + "+(lift+R0+12)+"px)"}
-    else l.style.transform="translate(-50%,-50%) translate("+dx+"px,0) scale("+s+")";
+    l.style.transform="translate(-50%,-50%) translate("+dx+"px,0) scale("+s+")";
+    var fr=l.querySelector(".frame:not(.empty)");if(fr&&o>.5&&!seen[i]){seen[i]=1;fr.classList.add("flash")}
+    if(o<.05&&seen[i]){seen[i]=0;fr&&fr.classList.remove("flash")}
   });
+  var k=layers[cur].dataset.stop;navA.forEach(function(a){a.classList.toggle("on",a.dataset.go===k||(a.dataset.go==="works"&&cur>=stops.works&&cur<stops.support))});
+  dot.style.top="calc("+(p*100)+"% - 2px)";
 }
 function frame(){raf=0;var p=prog();draw(p);place(p)}
 function queue(){if(!raf)raf=requestAnimationFrame(frame)}
 addEventListener("scroll",queue,{passive:true});addEventListener("resize",size);
-// keyboard users: tabbing to a link travels to it
 layers.forEach(function(l,i){l.addEventListener("focusin",function(){scrollTo(0,i/(n-1)*(root.scrollHeight-innerHeight))})});
 size();
+}
 })();
 </script>
 </body>
