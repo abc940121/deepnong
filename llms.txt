@@ -3,3 +3,4 @@
 
 ## Products
 - [Polygon Rain](https://abc940121.github.io/polygon-rain/): free browser game. Merge falling shapes before they overflow.
+- [Sprite Splitter](https://deepnong.itch.io/sprite-splitter): paid tool for visual novel makers. Expression patches and Ren'Py code from character pictures, checked to the pixel. Runs as an AI agent skill.

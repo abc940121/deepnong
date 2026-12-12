@@ -1,4 +1,5 @@
 [
- {"slug":"polygon-rain","title":"Polygon Rain","line":"Merge falling shapes before they overflow. Sixty seconds.","image":"images/polygon-rain.png","status":"lit","link":"https://deepnong.itch.io/duobianxingyu","date":"2026-10-31","tags":["game"],"cta":"PLAY"},
+ {"slug":"sprite-splitter","title":"Sprite Splitter","line":"Expression patches and Ren'Py code from your character pictures.","image":"images/sprite-splitter.jpg","status":"lit","link":"https://deepnong.itch.io/sprite-splitter","date":"2026-12-12","tags":["tool"],"cta":"GET","price":9,"currency":"USD","line_zh":"把角色的表情圖拆成小貼片，並寫好 Ren'Py 程式碼。","line_ja":"キャラクターの表情差分を小さなパッチに分け、Ren'Py のコードを書き出します。"},
+ {"slug":"polygon-rain","title":"Polygon Rain","line":"Merge falling shapes before they overflow. Sixty seconds.","image":"images/polygon-rain.png","status":"lit","link":"https://deepnong.itch.io/duobianxingyu","date":"2026-10-31","tags":["game"],"cta":"PLAY","price":0,"line_zh":"趁落下的圖形溢出之前把它們合併。六十秒。","line_ja":"落ちてくる図形を、あふれる前に合体させる。60秒。"},
  {"slug":"next-1","title":"Not lit yet","line":"The next work goes here.","status":"draft","date":"2026-11-30","tags":[]}
 ]
