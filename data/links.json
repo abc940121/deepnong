@@ -3,5 +3,6 @@
  {"group":"contact","label":"Email","url":"mailto:hello@deepnong.com","note":"Questions, help with a purchase, anything else.","note_zh":"提問、購買後需要協助，或其他任何事。","note_ja":"質問、購入後のサポート、そのほか何でも。"},
  {"group":"contact","label":"itch.io","url":"https://deepnong.itch.io/","note":"The shop. Every tool has its page and its comments there.","note_zh":"商店。每個工具在那裡都有自己的頁面和留言區。","note_ja":"ショップ。各ツールのページとコメント欄があります。"},
  {"group":"contact","label":"YouTube","url":"https://www.youtube.com/@Deep-nong","note":"Videos.","note_zh":"影片。","note_ja":"動画。"},
+ {"group":"contact","label":"Threads","url":"https://www.threads.com/@deep_nong","note":"News and short posts.","note_zh":"近況與短文。","note_ja":"近況と短い投稿。"},
  {"group":"contact","label":"GitHub","url":"https://github.com/abc940121","note":"Code and projects.","note_zh":"程式碼與專案。","note_ja":"コードとプロジェクト。"}
 ]
