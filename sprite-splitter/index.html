@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sprite Splitter: expression patches + Ren'Py code | Deepnong</title>
+<meta name="description" content="Turns the expression pictures of a character into one body, small patches and the Ren'Py code that switches them, checked to the pixel. An AI agent skill. US$9.">
+<meta name="theme-color" content="#f2f3f4">
+<link rel="canonical" href="https://deepnong.com/sprite-splitter/">
+<meta property="og:title" content="Sprite Splitter">
+<meta property="og:description" content="One body, a few small patches, and the code that switches them. From the expression pictures of your character, checked to the pixel. US$9.">
+<meta property="og:type" content="product">
+<meta property="og:url" content="https://deepnong.com/sprite-splitter/">
+<meta property="og:site_name" content="Deepnong">
+<meta property="og:image" content="https://deepnong.com/sprite-splitter/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="product:price:amount" content="9.00">
+<meta property="product:price:currency" content="USD">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23040507'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffb866'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/shop.css">
+<script>try{if(+localStorage.getItem('dn.n')>0){document.documentElement.classList.add('after');document.querySelector('meta[name="theme-color"]').content='#040507'}}catch(e){}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sprite Splitter","alternateName":"差分拆解器",
+ "description":"Turns the expression pictures of a character into one body, a few small patches and the Ren'Py code that switches them, and checks that the patches rebuild the pictures exactly. Runs as an AI agent skill, from a terminal, or in the browser.",
+ "url":"https://deepnong.com/sprite-splitter/","image":"https://deepnong.com/sprite-splitter/og.jpg",
+ "applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux","softwareVersion":"0.4.0","softwareRequirements":"Node.js 20.9 or later",
+ "author":{"@type":"Organization","name":"Deepnong","url":"https://deepnong.com/"},
+ "offers":{"@type":"Offer","price":"9.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://deepnong.com/sprite-splitter/"}}
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="name" href="../">Deepnong</a>
+  <nav class="lang" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="zh" lang="zh-Hant" aria-pressed="false">中文</button>
+    <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+  </nav>
+</header>
+
+<main>
+<section class="offer">
+  <div class="words">
+    <h1>Sprite Splitter</h1>
+    <p class="lead" data-t="lead">Turns the expression pictures of your character into one body, a few small patches and the code that switches them. Then proves the patches rebuild your pictures exactly.</p>
+    <div class="pay">
+      <a class="buy" data-buy href="https://deepnong.itch.io/sprite-splitter/purchase" target="_blank" rel="noopener"><span data-t="c.buy">Buy</span><b>US$9</b></a>
+      <small data-t="paynote">One payment, no subscription. Card or PayPal at itch.io's checkout, no account needed. The download opens right after, and its link goes to your email.</small>
+    </div>
+    <p class="also"><a href="demo.html" data-t="demo">Try the free demo</a><a href="https://deepnong.itch.io/sprite-splitter" target="_blank" rel="noopener" data-t="store">See it on itch.io</a></p>
+    <p class="sum" data-t="sum">In this demo, <b>10 full pictures (12.35 MB)</b> became <b>one body and 18 patches (1.44 MB)</b>. Largest difference after rebuilding: <b>0</b>.</p>
+  </div>
+  <div class="show">
+    <figure class="shot">
+      <div class="stack" id="whole"><img class="base" src="img/body.webp" width="1216" height="832" alt="The demo picture: a girl with short silver hair resting her chin on her hand at a café table. Only her eyes, eyebrows and mouth are changed."></div>
+      <div class="lens" aria-hidden="true"><div class="stack" id="near"></div></div>
+    </figure>
+    <div class="pick" id="pick" role="group" aria-label="Expression"></div>
+    <p class="line" id="line" aria-live="polite"><code></code><span></span></p>
+    <p class="cap" data-t="cap">Point at an expression, or tap it. The outlined patches are the only files that change. Every other pixel is the picture itself.</p>
+  </div>
+</section>
+
+<section class="part">
+  <h2 data-t="h.does">What it does</h2>
+  <div class="body">
+    <dl class="does">
+      <dt data-t="t.split">Splits</dt>
+      <dd data-t="d.split">Give it the full-size pictures of one character: normal, smile, blink. It finds what really changes, keeps one body, and cuts every expression down to small patches. A change of clothes is kept as an outfit.</dd>
+      <dt data-t="t.prove">Proves it</dt>
+      <dd data-t="d.prove">Every expression is rebuilt from the files that were written and compared with your original, pixel by pixel. The report gives the largest difference; 0 means identical.</dd>
+      <dt data-t="t.code">Writes the code</dt>
+      <dd data-t="d.code">A Ren'Py <code>layeredimage</code> file, so <code>show cafe blink</code> just works. Or a JSON manifest with a small helper for web games.</dd>
+      <dt data-t="t.show">Shows you</dt>
+      <dd data-t="d.show">A <code>preview.html</code> that opens straight from the folder: click through every expression and copy its line of code.</dd>
+    </dl>
+  </div>
+  <h2 data-t="h.code">The file it wrote for this demo</h2>
+  <div class="body">
+<pre class="code" tabindex="0"><span class="c"># game/cafe_layered.rpy</span>
+<span class="k">layeredimage</span> cafe:
+
+    <span class="k">always</span>:
+        "images/cafe/cafe_body.png"
+
+    <span class="k">group</span> face:
+        <span class="k">attribute</span> normal <span class="k">default null</span>
+        <span class="k">attribute</span> blink <span class="k">null</span>
+        <span class="c">…</span>
+
+    <span class="k">always</span>:
+        "images/cafe/cafe_part1_blink.png"
+        <span class="k">pos</span> (417, 261)
+        <span class="k">if_any</span> ["blink"]
+    <span class="c">…</span>
+
+<span class="c"># in your script</span>
+<span class="k">show</span> cafe blink</pre>
+  </div>
+</section>
+
+<section class="part">
+  <h2 data-t="h.one">Only one picture?</h2>
+  <div class="body">
+    <p data-t="one.1">With an NVIDIA card (8 GB) and an SDXL anime checkpoint of your own, the tool finds the face and redraws only the eyes that close, the eyebrows and the mouth: blink, wink, smile, talk, pout, happy, surprise, sad, angry, or expressions you define. Open eyes, the outline of the face and every other pixel stay as drawn.</p>
+    <p data-t="one.2">It runs on your computer. The picture is never uploaded.</p>
+    <p data-t="one.3">The demo above was made this way from one picture: 9 expressions in 3 min 3 s on an RTX 3060 Ti. The very first run also loads the image model from disk, which adds two to three minutes.</p>
+  </div>
+</section>
+
+<section class="part">
+  <h2 data-t="h.agent">Made to be run by your AI agent</h2>
+  <div class="body">
+    <p class="say" data-t="agent.say">Make expressions from hero.png for Ren'Py.</p>
+    <p data-t="agent.1">The download is an agent skill: a <code>SKILL.md</code> your agent reads, and a command-line tool it runs. Say the line above and the agent finds the face, runs the tool, looks at the face sheet, and redoes or drops the weak expressions. Every problem comes back with the exact way to fix it, so the agent can finish the job without stopping to ask.</p>
+    <p data-t="agent.2">No agent? Run the same commands in a terminal. Or start the page with <code>node tool/cli.js page</code>, drop one picture on it and press one button.</p>
+  </div>
+</section>
+
+<section class="part">
+  <h2 data-t="h.get">What you get</h2>
+  <div class="body">
+    <ul class="list">
+      <li data-t="get.1"><b>The skill folder.</b> <code>SKILL.md</code>, the command-line tool with its source (JavaScript and one Python file), a README in English and Chinese, the licence.</li>
+      <li data-t="get.2"><b><code>sprite-splitter.html</code>.</b> The page for people. Opened by itself it splits a set of pictures, with nothing to install. Started with <code>node tool/cli.js page</code> it also takes one picture and draws its expressions.</li>
+      <li data-t="get.3"><b>Later versions</b> of these files, from the same download page.</li>
+    </ul>
+  </div>
+  <h2 data-t="h.need">What you need</h2>
+  <div class="body">
+    <ul class="list">
+      <li data-t="need.1"><b>To split a set of pictures:</b> Node.js 20.9 or later, or just a browser.</li>
+      <li data-t="need.2"><b>To make expressions from one picture:</b> also an NVIDIA graphics card with 8 GB, a Python with torch (CUDA), diffusers, transformers, accelerate, safetensors and pillow, and one SDXL anime checkpoint (<code>.safetensors</code>). No image model is included. Two small open detector models (85 MB together) are downloaded once, and only when you allow it. So is the optional open tagger (361 MB) that describes the character for you.</li>
+      <li data-t="need.3"><b>Tested on</b> Windows 11 with Ren'Py 8.6.2 and Chrome. The splitter's own tests also passed on Linux with Node.js 20.9 in version 0.3.0; what is new in 0.4.0 has been run on Windows only. macOS has not been tested.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="part">
+  <h2 data-t="h.small">Before you buy</h2>
+  <div class="body">
+    <details>
+      <summary data-t="s.limits">Honest limits</summary>
+      <div class="in">
+        <ul class="list">
+          <li data-t="lim.1">Only the face changes. No new poses, hands or clothes from one picture.</li>
+          <li data-t="lim.2">Expressions made from one picture are shown one at a time. They do not combine (no blinking while talking).</li>
+          <li data-t="lim.3">An eye is only ever closed, never redrawn open. Surprise, sad and angry keep the original eyes and are told by the eyebrows and the mouth, so they are milder than a face drawn for that feeling.</li>
+          <li data-t="lim.4">Not every expression works on every picture. You or your agent look at the face sheet and redo or drop what is weak. An eye that closes is redrawn together with the hair that lies over it.</li>
+          <li data-t="lim.5">Faces in profile, very small faces (under about 60 px) and eyes hidden by hair redraw poorly. The way expressions are drawn is new in 0.4.0 and has been tried on two pictures so far: one seen from the front, one turned and tilted.</li>
+          <li data-t="lim.6">SD 1.5 and Flux checkpoints are not supported. One checkpoint has been tested so far: Animagine XL 4.0.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary data-t="s.pay">Paying and downloading</summary>
+      <div class="in"><p data-t="pay.1">The checkout is itch.io's: card or PayPal. You do not need an itch.io account; the purchase is tied to your email address. After paying, your browser goes to the download page, and itch.io emails you its link.</p></div>
+    </details>
+    <details>
+      <summary data-t="s.lic">Licence</summary>
+      <div class="in"><p data-t="lic.1">One purchase is for one person, on all of your own computers and agents. Everything you make with it is yours, paid works included, no credit needed. The tool itself may not be shared or resold. The full text is in <code>LICENSE.txt</code>.</p></div>
+    </details>
+    <details>
+      <summary data-t="s.ai">AI disclosure</summary>
+      <div class="in">
+        <p data-t="ai.1">The demo picture was generated by the author with an image model, and its expressions were redrawn by this tool. The tool's code was written with AI assistance. The download contains no image model.</p>
+        <p data-t="ai.2">Use the tool only on pictures you drew, commissioned or generated yourself, or have permission to change.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="close">
+  <p class="big" data-t="close.big">US$9, once.</p>
+  <a class="buy" data-buy href="https://deepnong.itch.io/sprite-splitter/purchase" target="_blank" rel="noopener"><span data-t="c.buy">Buy</span><b>US$9</b></a>
+  <p class="also"><a href="demo.html" data-t="demo">Try the free demo</a><a href="https://deepnong.itch.io/sprite-splitter" target="_blank" rel="noopener" data-t="store">See it on itch.io</a></p>
+</section>
+</main>
+
+<footer class="reach">
+  <p class="by" data-t="c.by">A tool by Deepnong</p>
+  <ul id="links"><li><a href="https://deepnong.itch.io/" target="_blank" rel="noopener">itch.io</a></li></ul>
+  <ul><li><a href="../" data-t="c.works">All works</a></li><li><a href="../contact/" data-t="c.contact">Contact</a></li></ul>
+</footer>
+
+<div class="buybar">
+  <span>Sprite Splitter</span>
+  <a class="buy" data-buy href="https://deepnong.itch.io/sprite-splitter/purchase" target="_blank" rel="noopener"><span data-t="c.buy">Buy</span><b>US$9</b></a>
+</div>
+
+<script type="module" src="page.js"></script>
+</body>
+</html>

@@ -47,15 +47,17 @@ const tx = (k, v) => fill(L()[k], v);
 const lineOf = w => (lang === 'zh' && w.line_zh) || (lang === 'ja' && w.line_ja) || w.line || '';
 const priceOf = w => (w.price > 0 ? (!w.currency || w.currency === 'USD' ? 'US$' : w.currency + ' ') + w.price : w.price === 0 ? L().free : '');
 const kindOf = w => ({ tool: L().tool, game: L().game })[(w.tags || [])[0]] || '';
-const ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5"/></svg>';
+const ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5"/></svg>';        // out to another site
+const ARROW_IN = '<svg class="in" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h7.5M5.5 2l3 3-3 3"/></svg>';   // to a page of this one
 
 function drawWorks() {
   const ol = $('.works'); ol.textContent = '';
   for (const w of works) {
-    const lit = w.status === 'lit' && w.link, li = el('li'), row = el(lit ? 'a' : 'div', lit ? 'row' : 'row unlit');
+    const to = w.page || w.link, lit = w.status === 'lit' && to, li = el('li'), row = el(lit ? 'a' : 'div', lit ? 'row' : 'row unlit');
     const pic = el('span', 'w-pic'), price = el('span', 'w-p', lit ? priceOf(w) : '');
     if (lit) {
-      row.href = w.link; row.target = '_blank'; row.rel = 'noopener'; price.insertAdjacentHTML('beforeend', ARROW);
+      row.href = to; if (!w.page) { row.target = '_blank'; row.rel = 'noopener'; }       // a tool with a page of its own here is bought there
+      price.insertAdjacentHTML('beforeend', w.page ? ARROW_IN : ARROW);
       if (w.image) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.src = w.image; pic.append(im); }
     }
     row.append(pic, el('span', 'w-t', lit ? w.title : L().unlit), el('span', 'w-l', lit ? lineOf(w) : ''), el('span', 'w-k', lit ? kindOf(w) : ''), price);
@@ -74,7 +76,7 @@ function drawLinks() {
 function drawText() {
   root.lang = L().html;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-  $('#letgo').textContent = L().letgo; $('#sound-t').textContent = L().sound;
+  $('#letgo').textContent = L().letgo; $('#sound-t').textContent = L().sound; $('#contact').textContent = L().contact;
   $('.by').textContent = L().by; $('#again').textContent = L().go;
   document.querySelectorAll('.found i').forEach((d, i) => d.classList.toggle('on', found.has(SECRETS[i])));
   drawWorks();

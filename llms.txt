@@ -3,4 +3,8 @@
 
 ## Products
 - [Polygon Rain](https://abc940121.github.io/polygon-rain/): free browser game. Merge falling shapes before they overflow.
-- [Sprite Splitter](https://deepnong.itch.io/sprite-splitter): paid tool for visual novel makers. Expression patches and Ren'Py code from character pictures, checked to the pixel. Runs as an AI agent skill.
+- [Sprite Splitter](https://deepnong.com/sprite-splitter/): paid tool for visual novel makers, US$9, one payment. Turns the expression pictures of a character into one body, small patches and Ren'Py code, checked to the pixel. Runs as an AI agent skill. Bought on that page (checkout by itch.io: card or PayPal, no account needed) or at https://deepnong.itch.io/sprite-splitter
+
+## Contact
+- [Contact](https://deepnong.com/contact/): every way to reach Deepnong
+- [Shop on itch.io](https://deepnong.itch.io/)

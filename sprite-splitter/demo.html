@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<!-- Sprite Splitter 0.4.0 (demo) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite Splitter</title>
+<meta name="description" content="Turn full-size expression pictures into one body and small face patches, checked and ready for Ren'Py or the web. Runs in your browser; nothing is uploaded.">
+<style>
+/* Sprite Splitter — the look: a craft table. The pale side of a cutting mat for the page, ink outlines, dashed cut lines, pieces
+   that look cut out, and the dark side of the mat under the picture. One accent (marigold) for the thing to press.
+   No pictures and no fonts are fetched. */
+:root {
+  --paper: oklch(0.935 0.028 188);
+  --sheet: oklch(0.985 0.008 188);
+  --well: oklch(0.925 0.024 188);
+  --ink: oklch(0.26 0.03 270);
+  --ink-2: oklch(0.44 0.03 270);
+  --rule: oklch(0.85 0.028 190);
+  --gold: oklch(0.83 0.15 84);
+  --gold-soft: oklch(0.94 0.07 88);
+  --mat: oklch(0.38 0.035 200);
+  --mat-line: oklch(0.43 0.035 200);
+  --ok: oklch(0.5 0.13 155);
+  --warn: oklch(0.56 0.14 68);
+  --bad: oklch(0.53 0.2 27);
+  --focus: oklch(0.58 0.17 255);
+  --mat-h: calc(100vh - 356px);
+  font: 14.5px/1.45 ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Segoe UI", "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.defs { position: absolute; }
+.icon, .btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dim { color: var(--ink-2); font-size: 13px; }
+
+/* top bar */
+.bar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.015em; }
+.mark { width: 34px; height: 34px; }
+.mark-sheet { fill: var(--gold); stroke: var(--ink); stroke-width: 2; }
+.mark-cut { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
+.mark-smile { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.edition { font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 99px; background: var(--ink); color: var(--paper); }
+.busy { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--ink-2); visibility: hidden; font-variant-numeric: tabular-nums; }
+.busy.on { visibility: visible; }
+.busy-track { width: 140px; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+#busy-fill { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.15s ease-out; }
+
+/* buttons: cut-out pieces with a hard edge underneath */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700; color: var(--ink); background: var(--sheet); padding: 9px 18px;
+  border: 1.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; transition: transform 0.08s ease-out, box-shadow 0.08s ease-out; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
+.btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.btn.primary { background: var(--gold); }
+.btn.small { padding: 5px 12px; font-size: 13px; border-radius: 10px; box-shadow: 0 2px 0 var(--ink); }
+.btn.small:hover { box-shadow: 0 3px 0 var(--ink); }
+.btn.small:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+.btn.quiet { border-color: transparent; box-shadow: none; background: transparent; color: var(--ink-2); }
+.btn.quiet:hover { transform: none; background: var(--well); color: var(--ink); }
+.btn.wide { width: 100%; }
+a.btn { text-decoration: none; }
+.btn:disabled { cursor: not-allowed; transform: none; box-shadow: 0 3px 0 var(--rule); border-color: var(--rule); background: var(--well); color: var(--ink-2); }
+
+/* start: the drop sheet */
+.start { flex: 1; display: grid; align-content: center; justify-items: center; gap: 40px; padding: 28px 20px 64px; }
+.drop { position: relative; width: min(720px, 100%); padding: 40px 32px 30px; text-align: center; background: var(--sheet); border: 2.5px dashed var(--ink); border-radius: 28px; }
+.drop-snip { position: absolute; top: -17px; left: 64px; width: 44px; height: 32px; padding: 0 7px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; background: linear-gradient(var(--paper) 50%, var(--sheet) 50%); transform: rotate(-6deg); }
+.drop-art { display: block; width: min(420px, 100%); margin: 0 auto 6px; }
+.drop-art rect { fill: var(--well); stroke: var(--ink); stroke-width: 2; }
+.drop-art path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.drop-art circle, .drop-art ellipse { fill: var(--ink); }
+.art-body rect { fill: var(--sheet); }
+.art-patch rect { fill: var(--gold); stroke-dasharray: 4 3; }
+.drop h2 { font-size: 26px; letter-spacing: -0.01em; margin: 14px 0 8px; }
+.drop p { max-width: 46ch; margin: 0 auto; color: var(--ink-2); text-wrap: balance; }
+.drop-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 24px; }
+.drop .drop-one { margin-top: 18px; font-size: 13.5px; }
+.drop .drop-err { min-height: 1.45em; margin-top: 14px; color: var(--bad); font-weight: 700; }
+/* one picture: the sheet shows that picture and what happens to it, in place of the invitation */
+.drop.has-one > .drop-art, .drop.has-one > h2, .drop.has-one > p:not(.drop-err), .drop.has-one > .drop-go { display: none; }
+.drop.has-one { padding-top: 34px; }
+.one { display: grid; gap: 16px; text-align: left; }
+.one p { max-width: none; margin: 0; text-wrap: pretty; }
+.one-pic { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.one-pic canvas { width: 84px; height: 84px; object-fit: cover; background: var(--mat); border: 1.5px solid var(--ink); border-radius: 12px; }
+.one-pic b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.one-form { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.one-form label { color: var(--ink-2); }
+.one-form input { width: 100%; min-width: 0; font: inherit; color: var(--ink); background: var(--sheet); padding: 7px 10px; border: 1.5px solid var(--rule); border-radius: 10px; }
+.one-form input:focus { border-color: var(--ink); outline: none; }
+.one-form input:disabled { background: var(--well); color: var(--ink-2); }
+.one-form .hint { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 1.5em; }
+.one-form .hint > span { flex: 1 1 18em; }
+.one-form .hint.is-done { color: var(--ink); }
+.one-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.one-go .dim { flex: 1 1 16em; }
+.one-run { display: grid; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.one-run .busy-track { width: 100%; height: 8px; border-radius: 4px; }
+.one-run .busy-track span { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.3s ease-out; }
+.one-run .dim { font-weight: 400; }
+.one-bad { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; background: var(--well); border-radius: 12px; }
+.one-bad b { color: var(--bad); }
+.one .one-lead { font-size: 17px; font-weight: 800; color: var(--ink); }
+.one-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: one; }
+.one-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; counter-increment: one; }
+.one-steps li::before { content: counter(one); grid-row: span 2; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 13px; }
+.say { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.say code { flex: 1; min-width: 0; padding: 7px 10px; overflow-x: auto; white-space: nowrap; user-select: all; font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, "Microsoft JhengHei UI", monospace; color: oklch(0.94 0.02 188); background: var(--ink); border-radius: 10px; }
+body.dragging .drop { background: var(--gold-soft); border-style: solid; }
+.how { list-style: none; margin: 0; padding: 0; width: min(880px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.how li { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-content: start; }
+.how-n { grid-row: span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 14px; }
+.how h3 { font-size: 15px; margin: 4px 0; }
+.how p { grid-column: 2; font-size: 14px; color: var(--ink-2); }
+
+/* work: pictures | stage | result */
+.work { flex: 1; display: grid; grid-template-columns: 300px minmax(0, 1fr) 352px; gap: 16px; align-items: start; padding: 4px 16px 20px; }
+.pane { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 18px; min-width: 0; }
+.list { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 24px); }
+.pane-h { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1.5px solid var(--rule); }
+.pane-h h2 { flex: 1; }
+.count { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pics { list-style: none; margin: 0; padding: 8px; display: grid; gap: 4px; overflow: auto; }
+.pic { display: grid; grid-template-columns: 56px minmax(0, 1fr) 32px; gap: 10px; align-items: center; padding: 6px; border: 1.5px solid transparent; border-radius: 12px; }
+.pic.on { background: var(--gold-soft); border-color: var(--ink); }
+.pic-show { width: 56px; height: 56px; padding: 0; display: grid; place-items: center; overflow: hidden; background: var(--mat); border: 1.5px solid var(--ink); border-radius: 10px; cursor: pointer; }
+.thumb { max-width: 100%; max-height: 100%; opacity: 0; transition: opacity 0.2s ease-out; }
+.thumb.ready { opacity: 1; }
+.pic.off .thumb { filter: grayscale(1) contrast(0.7); }
+.pic.off .pic-name { color: var(--ink-2); text-decoration: line-through; }
+.pic-name, .part-name, .row input[type="text"] { width: 100%; min-width: 0; font: inherit; font-weight: 700; color: var(--ink); background: transparent; padding: 3px 6px; border: 1.5px solid transparent; border-radius: 8px; }
+.pic-name:hover, .part-name:hover { border-color: var(--rule); }
+.pic-name:focus, .part-name:focus, .row input[type="text"]:focus { border-color: var(--ink); background: var(--sheet); outline: none; }
+.pic-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; padding-left: 2px; }
+.pic-why { margin-top: 3px; padding-left: 2px; font-size: 12px; line-height: 1.35; color: var(--bad); text-wrap: pretty; }
+select { max-width: 100%; font: inherit; font-size: 13px; color: var(--ink); background: var(--sheet); padding: 3px 4px; border: 1.5px solid var(--rule); border-radius: 8px; }
+select:hover { border-color: var(--ink-2); }
+.pic-x { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; opacity: 0; }
+.pic:hover .pic-x, .pic.on .pic-x, .pic-x:focus-visible { opacity: 1; }
+.pic-x:hover { background: var(--well); color: var(--bad); }
+
+.stage { position: sticky; top: 12px; display: grid; gap: 10px; min-width: 0; }
+.stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 38px; }
+.seg { display: inline-flex; overflow: hidden; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 12px; }
+.seg button { font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: transparent; padding: 7px 14px; border: 0; cursor: pointer; }
+.seg button + button { border-left: 1.5px solid var(--ink); }
+.seg button:hover { background: var(--well); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:focus-visible { outline-offset: -4px; }
+.tick { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+.wear { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.pill { font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--sheet); padding: 4px 12px; border: 1.5px solid var(--ink); border-radius: 99px; cursor: pointer; }
+.pill[aria-pressed="true"] { background: var(--gold); }
+.mat { height: var(--mat-h); min-height: 340px; display: grid; place-items: center; padding: 18px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 18px;
+  background-color: var(--mat); background-image: linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px); background-size: 24px 24px; }
+.frame { position: relative; width: min(100%, calc((max(var(--mat-h), 340px) - 36px) * var(--ratio, 1))); aspect-ratio: 1; touch-action: none; }
+.frame canvas { display: block; width: 100%; height: 100%; }
+.cuts { position: absolute; inset: 0; pointer-events: none; }
+.cut { position: absolute; border: 2px dashed var(--ink); border-radius: 6px; }      /* ink dashes on a pale line: readable on any picture */
+.cut::before { content: ""; position: absolute; inset: -2px; border: 2px solid oklch(0.98 0.008 188 / 0.92); border-radius: 6px; z-index: -1; }
+.cuts { isolation: isolate; }
+.cut span { position: absolute; left: -2px; bottom: 100%; margin-bottom: 5px; padding: 0 8px; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--gold); border: 1.5px solid var(--ink); border-radius: 6px; }
+.cap { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 1.5em; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cap.bad { color: var(--bad); font-weight: 700; }
+
+.block { padding: 14px 16px 16px; border-bottom: 1.5px solid var(--rule); }
+.block:last-child { border-bottom: 0; }
+.block > h2 { margin-bottom: 8px; }
+.lead { font-size: 15px; font-weight: 700; line-height: 1.35; }
+.sub { margin-top: 2px; font-size: 14px; color: var(--ink-2); }
+.bars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; margin: 12px 0 0; font-size: 13px; }
+.bars dt { color: var(--ink-2); }
+.bars dd { margin: 0; display: flex; align-items: center; gap: 8px; }
+.bars span { height: 12px; border: 1.5px solid var(--ink); border-radius: 4px; }
+.bar-a { width: calc(100% - 5.5em); background: var(--well); }
+.bar-b { background: var(--gold); }
+.bars b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.saved { margin-top: 8px; font-weight: 800; }
+/* the tray under the mat: every piece that was cut, part by part */
+.tray { max-height: 192px; overflow: auto; padding: 2px 2px 6px; }
+.part { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.part + .part { margin-top: 12px; }
+.part-h { display: grid; gap: 0; }
+.part-h .dim { padding-left: 1px; }
+.part-name { margin-left: -7px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px 12px; padding-top: 8px; }
+.chip { position: relative; padding: 3px; line-height: 0; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 10px; box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
+.chip canvas { display: block; width: auto; height: auto; max-width: 78px; max-height: 46px; border-radius: 6px; background: var(--well); }
+.chip-n { position: absolute; right: -8px; top: -9px; padding: 0 6px; font-size: 13px; font-weight: 800; line-height: 18px; color: var(--paper); background: var(--ink); border-radius: 99px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start; border-radius: 6px; }
+.checks .icon { margin-top: 2px; }
+.checks .go { cursor: pointer; }
+.checks .go:hover span { text-decoration: underline; }
+.lv-ok .icon, .icon.lv-ok { color: var(--ok); }
+.lv-info .icon, .icon.lv-info { color: var(--ink-2); }
+.lv-warn .icon, .icon.lv-warn { color: var(--warn); }
+.lv-bad .icon, .icon.lv-bad { color: var(--bad); }
+.checks .lv-bad span { font-weight: 700; }
+.tune summary, .code summary { cursor: pointer; border-radius: 6px; }
+.tune summary h2 { display: inline; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; margin-top: 14px; font-size: 14px; }
+.field input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 4px 0; accent-color: var(--ink); }
+.field output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hint { grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }
+.row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+.row > label, .row > span { color: var(--ink-2); }
+.row input[type="text"] { border-color: var(--rule); background: var(--sheet); padding: 5px 8px; }
+.row select { width: 100%; padding: 5px 6px; font-size: 14px; }
+.export .seg { display: flex; }
+.export .seg button { flex: 1; padding: 5px 8px; font-size: 13px; white-space: nowrap; }
+.code { margin: 10px 0 14px; }
+.code summary { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+pre { margin: 8px 0 0; padding: 10px 12px; max-height: 280px; overflow: auto; white-space: pre; tab-size: 4; font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, "Microsoft JhengHei UI", monospace; color: oklch(0.94 0.02 188); background: var(--ink); border-radius: 10px; }
+.note { min-height: 1.45em; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.note.bad { color: var(--bad); font-weight: 700; }
+.note.good { color: var(--ok); font-weight: 700; }
+.note a { color: var(--ink); font-weight: 800; }
+
+@media (max-width: 1100px) {
+  :root { --mat-h: 56vh; }
+  .tray { max-height: none; }
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .list, .stage { position: static; max-height: none; }
+  .stage { order: -1; }
+  .pics { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); max-height: 320px; }
+  .how { grid-template-columns: minmax(0, 1fr); width: min(420px, 100%); }
+  .wear { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.3 8.2 21 18M8.3 15.8 21 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.8 21.5 20h-19Z"/><path d="M12 10v4.6M12 17.2v.2"/></symbol>
+  <symbol id="i-bad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M5 19.5h14"/></symbol>
+</svg>
+
+<header class="bar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect class="mark-sheet" x="5" y="5" width="30" height="30" rx="7"/><rect class="mark-cut" x="12" y="14" width="16" height="9" rx="3"/><path class="mark-smile" d="M15.5 27.5q4.5 3.4 9 0"/></svg>
+    <h1 data-t="title">Sprite Splitter</h1>
+    <span class="edition" id="edition" data-t="demo" hidden>Demo</span>
+  </div>
+  <div class="busy" id="busy" role="status" aria-live="polite"><span id="busy-text"></span><span class="busy-track" aria-hidden="true"><span id="busy-fill"></span></span></div>
+  <button class="btn quiet" id="lang" type="button" lang="zh-Hant">中文</button>
+</header>
+
+<main>
+  <section class="start" id="start">
+    <div class="drop" id="drop">
+      <svg class="drop-snip" aria-hidden="true"><use href="#i-scissors"/></svg>
+      <svg class="drop-art" viewBox="0 0 420 120" aria-hidden="true">
+        <g class="art-full">
+          <rect x="6" y="14" width="64" height="92" rx="12"/><rect x="50" y="14" width="64" height="92" rx="12"/><rect x="94" y="14" width="64" height="92" rx="12"/>
+          <circle cx="114" cy="50" r="3.4"/><circle cx="138" cy="50" r="3.4"/><path d="M116 68q10 9 20 0"/>
+        </g>
+        <path class="art-arrow" d="M178 60h44m-12-11 12 11-12 11"/>
+        <g class="art-body"><rect x="244" y="14" width="64" height="92" rx="12"/><circle cx="264" cy="50" r="3.4"/><circle cx="288" cy="50" r="3.4"/><path d="M266 68q10 9 20 0"/></g>
+        <g class="art-patch">
+          <rect x="330" y="18" width="38" height="18" rx="6"/><path d="M338 30q3.5-6 7 0m8 0q3.5-6 7 0"/>
+          <rect x="376" y="18" width="38" height="18" rx="6"/><path d="M384 26h7m8 0h7"/>
+          <rect x="330" y="46" width="38" height="18" rx="6"/><path d="M342 52q7 8 14 0z"/>
+          <rect x="376" y="46" width="38" height="18" rx="6"/><ellipse cx="395" cy="55" rx="4" ry="5"/>
+          <rect x="330" y="74" width="38" height="18" rx="6"/><path d="M342 86q7-7 14 0"/>
+        </g>
+      </svg>
+      <h2 id="drop-h" data-t="drop.h">Drop your expression pictures here</h2>
+      <p id="drop-p" data-t="drop.p">Same size, same pose, different faces. Nothing is uploaded: the pictures never leave this page.</p>
+      <div class="drop-go">
+        <button class="btn primary" id="pick" type="button" data-t="drop.pick">Choose pictures</button>
+        <button class="btn" id="sample" type="button" data-t="drop.sample">Try the sample</button>
+      </div>
+      <p class="drop-one" id="drop-one" data-t="drop.one">Only one picture? Drop it: the page shows how to get its expressions drawn.</p>
+      <div class="one" id="one" hidden></div>
+      <p class="drop-err" id="err" role="alert"></p>
+    </div>
+    <ol class="how">
+      <li><span class="how-n" aria-hidden="true">1</span><h3 id="how-1" data-t="how.1">Full pictures in</h3><p id="how-1p" data-t="how.1p"></p></li>
+      <li><span class="how-n" aria-hidden="true">2</span><h3 data-t="how.2">One body, small patches</h3><p data-t="how.2p"></p></li>
+      <li><span class="how-n" aria-hidden="true">3</span><h3 data-t="how.3">Checked, then exported</h3><p data-t="how.3p"></p></li>
+    </ol>
+  </section>
+
+  <section class="work" id="work" hidden>
+    <aside class="pane list" aria-labelledby="list-h">
+      <div class="pane-h">
+        <h2 id="list-h"><span data-t="list.h">Pictures</span> <span class="count" id="count"></span></h2>
+        <button class="btn small" id="add" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-t="list.add">Add</span></button>
+        <button class="btn small quiet" id="clear" type="button" data-t="list.clear">Start over</button>
+      </div>
+      <ul class="pics" id="pics"></ul>
+    </aside>
+
+    <section class="stage" aria-labelledby="view-h">
+      <h2 class="sr" id="view-h" data-t="view.h">Preview</h2>
+      <div class="stage-bar">
+        <div class="seg" id="views" role="group" aria-labelledby="view-h">
+          <button type="button" data-view="original" aria-pressed="false" data-t="view.original">Original</button>
+          <button type="button" data-view="rebuilt" aria-pressed="true" data-t="view.rebuilt">Rebuilt</button>
+          <button type="button" data-view="diff" aria-pressed="false" data-t="view.diff">Difference</button>
+        </div>
+        <label class="tick"><input type="checkbox" id="lines" name="lines" checked><span data-t="view.lines">Cut lines</span></label>
+        <label class="tick"><input type="checkbox" id="zoom" name="zoom" checked><span data-t="view.zoom">Zoom on the face</span></label>
+        <div class="wear" id="wear" hidden></div>
+      </div>
+      <div class="mat" id="mat">
+        <div class="frame" id="frame"><canvas id="canvas" width="16" height="16"></canvas><div class="cuts" id="cuts" aria-hidden="true"></div></div>
+      </div>
+      <p class="cap" id="cap"></p>
+      <section class="tray" aria-labelledby="parts-h">
+        <h2 class="sr" id="parts-h" data-t="parts.h">Parts</h2>
+        <div id="parts"></div>
+      </section>
+    </section>
+
+    <aside class="pane side">
+      <section class="block" aria-labelledby="sum-h">
+        <h2 id="sum-h" data-t="sum.h">Result</h2>
+        <div id="sum"></div>
+      </section>
+      <section class="block" aria-labelledby="chk-h">
+        <h2 id="chk-h" data-t="chk.h">Checks</h2>
+        <ul class="checks" id="checks"></ul>
+      </section>
+      <details class="block tune" id="tune">
+        <summary><h2 data-t="tune.h">Fine-tune</h2></summary>
+        <div class="field">
+          <label for="t-range" data-t="tune.t">Sensitivity</label>
+          <output id="t-out" for="t-range"></output>
+          <label class="tick"><input type="checkbox" id="t-auto" name="t-auto" checked><span data-t="tune.auto">Auto</span></label>
+          <input type="range" id="t-range" name="t-range" min="2" max="64" step="1" value="6">
+          <p class="hint" data-t="tune.tp"></p>
+        </div>
+        <div class="field">
+          <label for="m-range" data-t="tune.m">Margin</label>
+          <output id="m-out" for="m-range"></output>
+          <label class="tick"><input type="checkbox" id="m-auto" name="m-auto" checked><span data-t="tune.auto">Auto</span></label>
+          <input type="range" id="m-range" name="m-range" min="1" max="40" step="1" value="3">
+          <p class="hint" data-t="tune.mp"></p>
+        </div>
+      </details>
+      <section class="block export" aria-labelledby="exp-h">
+        <h2 id="exp-h" data-t="exp.h">Export</h2>
+        <div class="row"><label for="x-name" data-t="exp.name">Image name</label><input type="text" id="x-name" name="x-name" spellcheck="false" autocomplete="off"></div>
+        <div class="row"><span id="x-format-l" data-t="exp.format">For</span>
+          <div class="seg" id="x-format" role="group" aria-labelledby="x-format-l">
+            <button type="button" data-format="renpy" aria-pressed="true" data-t="exp.renpy">Ren'Py</button>
+            <button type="button" data-format="web" aria-pressed="false" data-t="exp.web">Web / JSON</button>
+          </div>
+        </div>
+        <div class="row"><span id="x-patch-l" data-t="exp.patch">Patches</span>
+          <div class="seg" id="x-patch" role="group" aria-labelledby="x-patch-l">
+            <button type="button" data-patch="png" aria-pressed="true" data-t="exp.patch.png">PNG, exact</button>
+            <button type="button" data-patch="webp" aria-pressed="false" data-t="exp.patch.webp">WebP, smaller</button>
+          </div>
+        </div>
+        <div id="x-renpy">
+          <div class="row"><label for="x-by" data-t="exp.by">Shown by</label><select id="x-by" name="x-by"><option value="expression" data-t="exp.by.expression"></option><option value="part" data-t="exp.by.part"></option></select></div>
+          <div class="row"><label for="x-mode" data-t="exp.mode">Conditions</label><select id="x-mode" name="x-mode"><option value="if_any" data-t="exp.mode.if_any"></option><option value="when" data-t="exp.mode.when"></option></select></div>
+          <div class="row"><label for="x-layout" data-t="exp.layout">Placement</label><select id="x-layout" name="x-layout"><option value="crop" data-t="exp.layout.crop"></option><option value="full" data-t="exp.layout.full"></option></select></div>
+        </div>
+        <details class="code"><summary data-t="exp.code">Code</summary><pre id="x-code" tabindex="0"></pre></details>
+        <button class="btn primary wide" id="x-go" type="button"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-t="exp.go">Download .zip</span></button>
+        <p class="note" id="x-note" role="status"></p>
+      </section>
+    </aside>
+  </section>
+</main>
+<input type="file" id="file" name="file" multiple accept="image/png,image/webp,image/jpeg" hidden>
+
+<script>
+window.SPLIT_VERSION = "0.4.0"; window.SPLIT_BUY_URL = "https://deepnong.itch.io/sprite-splitter";
+/* ---- core.js ---- */
+/* Sprite Splitter — core. Pure pixel work on typed arrays: no DOM, no files. Runs in the browser and in Node (tests).
+ *
+ * The job: N full-size pictures of one character that differ only in the face (expression variants) become
+ *   one body (the base picture, untouched) + a few small face patches that are drawn over it.
+ * Steps
+ *   scan(base, img)      one picture against the base: where it differs, how noisy the pair is (lossy files), what kind of change it looks like.
+ *                        Keeps only a small cropped mask, so a big set never has to be in memory at once.
+ *   plan(...)            from all the scans: which areas ever change ("parts": eyes, mouth…), which picture changes which part,
+ *                        what does not fit (clothes-sized changes, outfits that touch the face)
+ *   patches(...)         cut each part out of each picture, merge identical cut-outs, and check that body + patches really
+ *                        gives the original picture back
+ * Patches are drawn with ordinary "over" blending, the only thing every engine has. A change that has to REMOVE pixels
+ * (an expression that is more transparent than the base somewhere) cannot be done that way; it shows up in the check as an error
+ * instead of being hidden.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.SplitCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* Difference per pixel between two straight-alpha RGBA buffers: colours are weighted by alpha first (what cannot be seen does not count),
+   * then the largest of the four channel differences. Also returns p95 over the visible pixels = a first idea of the noise of this pair. */
+  function measure(a, b, n) {
+    var d = new Uint8Array(n), hist = new Uint32Array(256), seen = 0, i, p, aa, ba, m, v;
+    for (i = 0, p = 0; i < n; i++, p += 4) {
+      aa = a[p + 3]; ba = b[p + 3];
+      if (!aa && !ba) continue;
+      if (aa === 255 && ba === 255) {
+        m = a[p] - b[p]; if (m < 0) m = -m;
+        v = a[p + 1] - b[p + 1]; if (v < 0) v = -v; if (v > m) m = v;
+        v = a[p + 2] - b[p + 2]; if (v < 0) v = -v; if (v > m) m = v;
+      } else {
+        m = aa - ba; if (m < 0) m = -m;
+        v = (a[p] * aa - b[p] * ba) / 255; if (v < 0) v = -v; if (v > m) m = v;
+        v = (a[p + 1] * aa - b[p + 1] * ba) / 255; if (v < 0) v = -v; if (v > m) m = v;
+        v = (a[p + 2] * aa - b[p + 2] * ba) / 255; if (v < 0) v = -v; if (v > m) m = v;
+        m = Math.round(m);
+      }
+      d[i] = m; hist[m]++; seen++;
+    }
+    return { d: d, p95: top(hist, seen), seen: seen };
+  }
+  function top(hist, seen) { var want = seen * 0.95, acc = 0; for (var i = 0; i < 256; i++) { acc += hist[i]; if (acc >= want) return i; } return 255; }
+
+  /* Lossless pairs have p95 = 0 and get the floor; lossy pairs (WebP noise around 6) land a little above 20. */
+  function autoThreshold(p95) { return Math.max(6, Math.min(48, Math.round(p95 * 3 + 4))); }
+
+  /* Grow a 0/1 mask by r pixels with a square brush, or with `shrink` erode it (outside the picture counts as empty).
+   * Two sliding-window passes: a pixel is set when its window holds any set pixel (grow) or only set pixels (shrink). */
+  function grow(mask, w, h, r, shrink) {
+    if (r <= 0) return mask.slice();
+    var full = 2 * r + 1, tmp = new Uint8Array(w * h), out = new Uint8Array(w * h), x, y, c, row;
+    for (y = 0; y < h; y++) {
+      row = y * w; c = 0;
+      for (x = 0; x < r && x < w; x++) c += mask[row + x];
+      for (x = 0; x < w; x++) {
+        if (x + r < w) c += mask[row + x + r];
+        if (x - r - 1 >= 0) c -= mask[row + x - r - 1];
+        tmp[row + x] = shrink ? (c === full ? 1 : 0) : (c ? 1 : 0);
+      }
+    }
+    for (x = 0; x < w; x++) {
+      c = 0;
+      for (y = 0; y < r && y < h; y++) c += tmp[y * w + x];
+      for (y = 0; y < h; y++) {
+        if (y + r < h) c += tmp[(y + r) * w + x];
+        if (y - r - 1 >= 0) c -= tmp[(y - r - 1) * w + x];
+        out[y * w + x] = shrink ? (c === full ? 1 : 0) : (c ? 1 : 0);
+      }
+    }
+    return out;
+  }
+
+  /* 8-connected areas of a 0/1 mask. Returns { labels (Int32, 0 = none), list: [{ id, area, x0, y0, x1, y1 }] }. */
+  function areas(mask, w, h) {
+    var labels = new Int32Array(w * h), stack = new Int32Array(w * h), list = [], id = 0, i, top, p, x, y, a, nx, ny, q, dx, dy;
+    for (i = 0; i < w * h; i++) {
+      if (!mask[i] || labels[i]) continue;
+      id++; a = { id: id, area: 0, x0: w, y0: h, x1: -1, y1: -1 }; top = 0; stack[top++] = i; labels[i] = id;
+      while (top) {
+        p = stack[--top]; x = p % w; y = (p - x) / w; a.area++;
+        if (x < a.x0) a.x0 = x; if (x > a.x1) a.x1 = x; if (y < a.y0) a.y0 = y; if (y > a.y1) a.y1 = y;
+        for (dy = -1; dy <= 1; dy++) {
+          ny = y + dy; if (ny < 0 || ny >= h) continue;
+          for (dx = -1; dx <= 1; dx++) { nx = x + dx; if (nx < 0 || nx >= w) continue; q = ny * w + nx; if (mask[q] && !labels[q]) { labels[q] = id; stack[top++] = q; } }
+        }
+      }
+      list.push(a);
+    }
+    return { labels: labels, list: list };
+  }
+
+  /* Blobs that sit in the same horizontal band belong to one part (left eye + right eye + brows = "eyes"); the mouth, lower down, is another. */
+  function bands(list) {
+    var groups = [], sorted = list.slice().sort(function (a, b) { return a.y0 - b.y0; });
+    sorted.forEach(function (a) {
+      var g = null, i, o, min;
+      for (i = 0; i < groups.length; i++) {
+        o = Math.min(a.y1, groups[i].y1) - Math.max(a.y0, groups[i].y0) + 1; min = Math.min(a.y1 - a.y0, groups[i].y1 - groups[i].y0) + 1;
+        if (o >= min * 0.5) { g = groups[i]; break; }
+      }
+      if (!g) { g = { ids: [], x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1, area: 0 }; groups.push(g); }
+      g.ids.push(a.id); g.area += a.area;
+      g.x0 = Math.min(g.x0, a.x0); g.y0 = Math.min(g.y0, a.y0); g.x1 = Math.max(g.x1, a.x1); g.y1 = Math.max(g.y1, a.y1);
+    });
+    return groups.sort(function (a, b) { return a.y0 - b.y0 || a.x0 - b.x0; });
+  }
+  function reachOf(w, h) { return Math.max(3, Math.round(Math.max(w, h) * 0.004)); }
+  function speckOf(w, h) { return Math.max(6, Math.round(w * h * 0.000012)); }      /* a change smaller than this many pixels is noise, not a feature */
+
+  /* Keep the changes that are big enough to be a feature; count the rest as strays. Works in place on a 0/1 mask. */
+  function solid(m, w, h, speck) {
+    var found = areas(m, w, h), kill = {}, kept = 0, strays = 0, b = null, tall = 0, i;
+    found.list.forEach(function (a) {
+      if (a.area < speck) { kill[a.id] = 1; strays += a.area; return; }
+      kept += a.area; if (a.y1 - a.y0 + 1 > tall) tall = a.y1 - a.y0 + 1;
+      b = b ? { x0: Math.min(b.x0, a.x0), y0: Math.min(b.y0, a.y0), x1: Math.max(b.x1, a.x1), y1: Math.max(b.y1, a.y1) } : { x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1 };
+    });
+    if (strays) for (i = 0; i < m.length; i++) if (m[i] && kill[found.labels[i]]) m[i] = 0;
+    return { kept: kept, strays: strays, box: b, tall: tall };      /* tall: the height of the tallest single change */
+  }
+
+  /* scan(base, img, w, h, { threshold?, speck? }) — one picture against the base.
+   * share = how much of what can be seen (in either picture) changed.
+   * Without a threshold the pair sets its own: the noise is measured AWAY from the real changes (a first guess marks them, the rest is
+   * measured again), so a clothes-sized change does not pass for noise.
+   * Result: { noise, threshold, changed, share, strays, box, guess: 'same' | 'expr' | 'outfit' | 'far', mask: { x, y, w, h, data } | null } */
+  function scan(base, img, w, h, o) {
+    o = o || {};
+    var n = w * h, f = measure(base, img, n), d = f.d, noise = f.p95, T = o.threshold, speck = o.speck || speckOf(w, h), i, k, m, any, g, hist, seen, t2;
+    if (!T) {
+      T = autoThreshold(noise);
+      for (k = 0; k < 3; k++) {
+        m = new Uint8Array(n); any = 0;
+        for (i = 0; i < n; i++) if (d[i] > T) { m[i] = 1; any = 1; }
+        if (!any) break;
+        g = grow(m, w, h, reachOf(w, h)); hist = new Uint32Array(256); seen = 0;
+        for (i = 0; i < n; i++) if (!g[i] && (base[i * 4 + 3] || img[i * 4 + 3])) { hist[d[i]]++; seen++; }
+        if (!seen) break;
+        noise = top(hist, seen); t2 = autoThreshold(noise);
+        if (t2 >= T) break;
+        T = t2;
+      }
+    }
+    m = new Uint8Array(n);
+    for (i = 0; i < n; i++) if (d[i] > T) m[i] = 1;
+    var s = solid(m, w, h, speck), b = s.box, crop = null, x, y;
+    if (b) {
+      crop = { x: b.x0, y: b.y0, w: b.x1 - b.x0 + 1, h: b.y1 - b.y0 + 1, data: null }; crop.data = new Uint8Array(crop.w * crop.h);
+      for (y = 0; y < crop.h; y++) for (x = 0; x < crop.w; x++) crop.data[y * crop.w + x] = m[(crop.y + y) * w + crop.x + x];
+    }
+    /* Clothes are one large piece. Small changes far apart (a drop of sweat above the head and the mouth) are still an expression,
+     * however tall the box around them is: what counts is how tall one connected change is. */
+    var share = s.kept / (f.seen || n), tall = s.tall / h;
+    var guess = !s.kept ? 'same' : share > 0.6 ? 'far' : (share > 0.1 || tall > 0.45) ? 'outfit' : 'expr';
+    return { noise: noise, threshold: T, changed: s.kept, share: share, strays: s.strays, box: b, guess: guess, mask: crop };
+  }
+
+  /* plan({ w, h, items: [scan results], roles?: ['expr' | 'outfit' | 'skip' | undefined…], threshold?, margin? })
+   * A role left undefined follows the guess: clothes-sized → 'outfit', a different picture altogether → 'skip'. */
+  function plan(o) {
+    var w = o.w, h = o.h, n = w * h, T = o.threshold || 0, noise = 0, margin = o.margin || reachOf(w, h), union = new Uint8Array(n), i;
+    var items = o.items.map(function (s, j) {
+      var role = o.roles && o.roles[j] ? o.roles[j] : s.guess === 'outfit' ? 'outfit' : s.guess === 'far' ? 'skip' : 'expr', it = {}, k;
+      for (k in s) it[k] = s[k];
+      it.role = role; it.parts = []; it.clash = 0;
+      if (role === 'expr') { if (!o.threshold && s.threshold > T) T = s.threshold; if (s.noise > noise) noise = s.noise; each(s.mask, w, function (q) { union[q] = 1; }); }
+      return it;
+    });
+    if (!T) T = 6;
+
+    /* parts: every place an expression ever changes, grown by the margin so the real change sits well inside, grouped into bands */
+    var grown = grow(union, w, h, margin), blobs = areas(grown, w, h), groups = bands(blobs.list), partOf = new Int32Array(blobs.list.length + 1), parts = [];
+    groups.forEach(function (g, gi) {
+      g.ids.forEach(function (id) { partOf[id] = gi + 1; });
+      var pw = g.x1 - g.x0 + 1, ph = g.y1 - g.y0 + 1, pm = new Uint8Array(pw * ph), x, y;
+      for (y = 0; y < ph; y++) for (x = 0; x < pw; x++) if (partOf[blobs.labels[(g.y0 + y) * w + g.x0 + x]] === gi + 1) pm[y * pw + x] = 1;
+      /* soft edge, two pixels wide, inside the margin: full strength wherever anything really changes */
+      var e1 = grow(pm, pw, ph, 1, true), e2 = grow(pm, pw, ph, 2, true), al = new Uint8Array(pw * ph);
+      for (i = 0; i < pw * ph; i++) al[i] = (pm[i] + e1[i] + e2[i]) * 85;
+      parts.push({ x: g.x0, y: g.y0, w: pw, h: ph, area: g.area, mask: pm, alpha: al });
+    });
+
+    /* which picture touches which part; an outfit must leave every part alone, or a patch would paint the old clothes back */
+    items.forEach(function (it) {
+      var hit = {}, clash = 0;
+      each(it.mask, w, function (q) { var p = partOf[blobs.labels[q]]; if (p) { hit[p - 1] = 1; clash++; } });
+      it.parts = Object.keys(hit).map(Number).sort(function (a, b) { return a - b; }); it.clash = it.role === 'outfit' ? clash : 0;
+    });
+    return { w: w, h: h, threshold: T, margin: margin, speck: o.speck || speckOf(w, h), noise: noise, parts: parts, items: items };
+  }
+  function each(crop, w, fn) { if (!crop) return; for (var y = 0; y < crop.h; y++) for (var x = 0; x < crop.w; x++) if (crop.data[y * crop.w + x]) fn((crop.y + y) * w + crop.x + x); }
+  function cropOf(px, w, r) { var o = new Uint8ClampedArray(r.w * r.h * 4); for (var y = 0; y < r.h; y++) o.set(px.subarray(((r.y + y) * w + r.x) * 4, ((r.y + y) * w + r.x + r.w) * 4), y * r.w * 4); return o; }
+
+  /* patches(plan, load, { encode?, tolerance? }): load(j) gives the straight RGBA of picture j (j = -1: the base), whole picture; it may
+   * return a promise. Pictures are asked for one at a time and let go again.
+   *   encode(rgba, w, h) → { rgba, file } (or a promise of it): the cut-out as it comes back out of the file it will be saved in.
+   *     With it, the check below judges what is really shipped (a lossy file, a rounding in the encoder), not an ideal copy.
+   *   tolerance: how far off a pixel may be in the check; default the plan's sensitivity. Higher for lossy files.
+   * Result: per part the distinct cut-outs [{ from, rgba, file }], per picture which cut-out it uses for each part (-1 = the base as it is),
+   * and the check: per picture, "base + its patches" against the real picture inside the parts: worst pixel error,
+   * bad = pixels that are off in a patch-sized way (what the eye would see), strays = isolated off pixels. */
+  function patches(pl, load, o) {
+    o = o || {};
+    var T = pl.threshold, tol = Math.max(T, o.tolerance || 0), out = {
+      parts: pl.parts.map(function () { return []; }),
+      use: pl.items.map(function () { return pl.parts.map(function () { return -1; }); }),
+      check: pl.items.map(function () { return { worst: 0, bad: 0, strays: 0 }; })
+    };
+    return Promise.resolve(load(-1)).then(function (basePx) {
+      var bases = pl.parts.map(function (part) { return cropOf(basePx, pl.w, part); }), chain = Promise.resolve();
+      basePx = null;
+      pl.items.forEach(function (it, j) {
+        if (it.role !== 'expr' || !it.parts.length) return;
+        chain = chain.then(function () { return load(j); }).then(function (px) {
+          var inner = Promise.resolve();
+          it.parts.forEach(function (pi) {
+            inner = inner.then(function () {
+              var part = pl.parts[pi], c = cropOf(px, pl.w, part), list = out.parts[pi], same = -1, a, made;
+              function settle(k) {
+                var q = verify(bases[pi], list[k].rgba, c, part, tol, pl.speck);
+                out.use[j][pi] = k;
+                if (q.worst > out.check[j].worst) out.check[j].worst = q.worst;
+                out.check[j].bad += q.bad; out.check[j].strays += q.strays;
+              }
+              for (a = 0; a < list.length && same < 0; a++) if (alike(list[a].src, c, part, T, pl.speck)) same = a;
+              if (same >= 0) return settle(same);
+              made = { from: j, src: c, rgba: cut(c, part.alpha), file: null }; list.push(made);
+              return Promise.resolve(o.encode ? o.encode(made.rgba, part.w, part.h) : null).then(function (r) { if (r) { made.rgba = r.rgba; made.file = r.file; } settle(list.length - 1); });
+            });
+          });
+          return inner;
+        });
+      });
+      return chain;
+    }).then(function () { out.parts.forEach(function (l) { l.forEach(function (c) { delete c.src; }); }); return out; });
+  }
+  /* Two cut-outs are the same when scanning one against the other would find no change: nothing off by more than T except isolated specks. */
+  function alike(a, b, part, T, speck) {
+    var m = null, mask = part.mask, i, p, aa, ba;
+    for (i = 0, p = 0; i < mask.length; i++, p += 4) {
+      if (!mask[i]) continue;
+      aa = a[p + 3]; ba = b[p + 3];
+      if (Math.abs(aa - ba) > T || Math.abs(a[p] * aa - b[p] * ba) > T * 255 || Math.abs(a[p + 1] * aa - b[p + 1] * ba) > T * 255 || Math.abs(a[p + 2] * aa - b[p + 2] * ba) > T * 255) { if (!m) m = new Uint8Array(mask.length); m[i] = 1; }
+    }
+    return !m || !solid(m, part.w, part.h, speck).kept;
+  }
+  function cut(px, alpha) {
+    var o = new Uint8ClampedArray(px.length);
+    for (var i = 0, p = 0; i < alpha.length; i++, p += 4) { var a = Math.round(px[p + 3] * alpha[i] / 255); if (a) { o[p] = px[p]; o[p + 1] = px[p + 1]; o[p + 2] = px[p + 2]; o[p + 3] = a; } }
+    return o;
+  }
+  /* Draw the patch over the base the way an engine would and compare with the real picture. */
+  function verify(base, patch, real, part, T, speck) {
+    var worst = 0, m = null, mask = part.mask, i, p, pa, ba, ra, e, c, v, s;
+    for (i = 0, p = 0; i < mask.length; i++, p += 4) {
+      if (!mask[i]) continue;
+      pa = patch[p + 3] / 255; ba = base[p + 3] / 255; ra = real[p + 3] / 255; e = Math.abs(pa + ba * (1 - pa) - ra) * 255;
+      for (c = 0; c < 3; c++) { v = Math.abs(patch[p + c] * pa + base[p + c] * ba * (1 - pa) - real[p + c] * ra); if (v > e) e = v; }
+      if (e > worst) worst = e;
+      if (e > T) { if (!m) m = new Uint8Array(mask.length); m[i] = 1; }
+    }
+    s = m ? solid(m, part.w, part.h, speck) : { kept: 0, strays: 0 };
+    return { worst: Math.round(worst), bad: s.kept, strays: s.strays };
+  }
+
+  return { measure: measure, autoThreshold: autoThreshold, grow: grow, areas: areas, bands: bands, scan: scan, plan: plan, patches: patches, cut: cut, verify: verify };
+});
+
+/* ---- emit.js ---- */
+/* Sprite Splitter — what gets written out. Text only: names, the Ren'Py code, the JSON manifest, the small web helper.
+ * No pixels and no DOM here, so all of it runs in Node (tests) as well as in the browser. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.SplitEmit = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* Words that mean something to the Ren'Py show statement, to layeredimage, or to a condition: never usable as an attribute name. */
+  var RESERVED = ['at', 'as', 'behind', 'onlayer', 'with', 'zorder', 'and', 'or', 'not', 'if', 'elif', 'else', 'in', 'is', 'null', 'default', 'auto',
+    'multiple', 'true', 'false', 'none', 'when', 'variant', 'prefix', 'always', 'group', 'attribute'];
+  var TAKEN = ['body', 'outfit'];      /* names the output uses itself (the body file, the outfit group): a part cannot be called that */
+
+  /* Any text → one safe name: lower case, letters (any script) / digits / underscore, never starting with a digit, never a reserved word. */
+  function ident(s, fallback) {
+    s = String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+    if (!s) s = fallback || 'x';
+    if (/^\p{N}/u.test(s)) s = 'e' + s;
+    if (RESERVED.indexOf(s) >= 0) s += '_';
+    return s;
+  }
+  function unique(list) {
+    var seen = {};
+    return list.map(function (s) { var n = s, k = 2; while (seen[n]) n = s + '_' + k++; seen[n] = 1; return n; });
+  }
+
+  /* File names → { tag, labels }: the part all names share becomes the image name, the rest of each name its label.
+   *   lumi_happy.png, lumi_sad.png, lumi.png → tag "lumi", labels happy / sad / "" (the app gives the empty one a name) */
+  function labels(names) {
+    var stems = names.map(function (n) { return String(n).replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''); }), pre = '';
+    if (stems.length > 1) {
+      pre = stems[0];
+      stems.forEach(function (s) { var i = 0; while (i < pre.length && i < s.length && pre[i] === s[i]) i++; pre = pre.slice(0, i); });
+      if (stems.indexOf(pre) < 0) { var m = pre.match(/^.*[\s_\-.]/); pre = m ? m[0] : ''; }      /* "smile" / "smirk" share letters, not a name */
+    }
+    return { tag: pre ? ident(pre, 'sprite') : 'sprite', labels: stems.map(function (s) { var r = s.slice(pre.length); return r.replace(/^[\s_\-.]+/, '') ? ident(r) : ''; }) };
+  }
+
+  /* model(input) — the one description every exporter works from.
+   * input: { name, w, h, base: { label, ext }, pics: [{ label, role, ext }], parts: [{ name, x, y, w, h }], use: [[patch index per part]], cuts: [[{ from }]], patchExt? }
+   *   pics, use and cuts are indexed like the plan's items / the result of patches().
+   * Names are made safe and unique here, so what the app shows as a name may come out slightly different; the app shows the model's names. */
+  function model(inp) {
+    var name = ident(inp.name, 'sprite'), all = unique([ident(inp.base.label, 'normal')].concat(inp.pics.map(function (p, j) { return ident(p.label, 'pose' + (j + 1)); })));
+    var partNames = unique(inp.parts.map(function (p, i) { var n = ident(p.name, inp.parts.length === 1 ? 'face' : 'part' + (i + 1)); return TAKEN.indexOf(n) >= 0 ? n + '_part' : n; }));
+    var m = { name: name, width: inp.w, height: inp.h, pictures: 1, body: name + '_body.' + inp.base.ext, base: all[0], wear: 'base', outfits: [], parts: [], expressions: [{ name: all[0], patches: [] }] };
+    while (all.indexOf(m.wear) >= 0) m.wear += '_outfit';      /* the name for "the clothes of the base picture" must not be an expression's name */
+    inp.parts.forEach(function (part, pi) {
+      m.parts.push({ name: partNames[pi], x: part.x, y: part.y, w: part.w, h: part.h, patches: (inp.cuts[pi] || []).map(function (c) {
+        var id = partNames[pi] + '_' + all[c.from + 1];
+        return { name: id, from: c.from, file: name + '_' + id + '.' + (inp.patchExt || 'png') };
+      }) });
+    });
+    inp.pics.forEach(function (p, j) {
+      if (p.role === 'expr') { m.pictures++; m.expressions.push({ name: all[j + 1], patches: inp.use[j].map(function (k, pi) { return k < 0 ? null : m.parts[pi].patches[k].name; }).filter(Boolean) }); }
+      else if (p.role === 'outfit') { m.pictures++; m.outfits.push({ name: all[j + 1], from: j, file: name + '_outfit_' + all[j + 1] + '.' + p.ext }); }
+    });
+    m.patches = m.parts.reduce(function (n, p) { return n + p.patches.length; }, 0);
+    return m;
+  }
+
+  function quote(s) { return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+
+  /* renpy(model, { mode: 'if_any' | 'when', layout: 'full' | 'crop', by: 'expression' | 'part', dir })
+   *   mode    how a patch layer names the expressions it belongs to: if_any works in every Ren'Py that has layeredimage; `when` is the newer spelling
+   *   layout  full = every patch is a picture as large as the body (nothing to position); crop = small pictures placed with pos
+   *   by      expression = `show lumi happy` gives exactly the picture that was drawn;  part = eyes and mouth are chosen separately */
+  function renpy(m, o) {
+    o = o || {};
+    var dir = (o.dir || 'images/' + m.name).replace(/\/+$/, '') + '/', crop = o.layout === 'crop', when = o.mode === 'when', byPart = o.by === 'part', L = [], T = '    ';
+    function layer(indent, file, part) { L.push(indent + quote(dir + file)); if (crop && part) L.push(indent + 'pos (' + part.x + ', ' + part.y + ')'); }
+    var first = m.expressions[1] ? m.expressions[1].name : m.base, fit = m.outfits[0] ? m.outfits[0].name : '';
+
+    L.push('# ' + m.name + ' — made with Sprite Splitter');
+    L.push('# ' + m.pictures + ' pictures → 1 body + ' + m.patches + (m.patches === 1 ? ' patch' : ' patches') + (m.outfits.length ? ' + ' + m.outfits.length + (m.outfits.length === 1 ? ' outfit' : ' outfits') : ''));
+    L.push('#');
+    L.push('# The pictures go in game/' + dir + ' (the result is already laid out that way).');
+    if (byPart) {
+      L.push('#     show ' + m.name);
+      m.expressions.slice(1, 4).forEach(function (e) { L.push('#     show ' + m.name + (fit ? ' ' + fit : '') + ' ' + (e.patches.join(' ') || '-') + '      # ' + e.name); fit = ''; });
+      if (m.expressions.length > 1) { L.push('#'); L.push('# Each picture as it was drawn:'); m.expressions.forEach(function (e) { L.push('#     ' + e.name + ' = ' + (e.patches.join(' + ') || '(the body as it is)')); }); }
+    } else {
+      L.push('#     show ' + m.name + '                # ' + m.base);
+      m.expressions.slice(1).forEach(function (e) { L.push('#     show ' + m.name + ' ' + e.name); });      /* every name, so that this header is the list */
+      if (fit) L.push('#     show ' + m.name + ' ' + fit + (first !== m.base ? ' ' + first : ''));
+    }
+    L.push('');
+    L.push('layeredimage ' + m.name + ':');
+    L.push('');
+    if (m.outfits.length) {
+      L.push(T + 'group outfit:');
+      L.push(T + T + 'attribute ' + m.wear + ' default:'); layer(T + T + T, m.body);
+      m.outfits.forEach(function (f) { L.push(T + T + 'attribute ' + f.name + ':'); layer(T + T + T, f.file); });
+    } else { L.push(T + 'always:'); layer(T + T, m.body); }
+
+    if (byPart) {
+      m.parts.forEach(function (part) {
+        L.push(''); L.push(T + 'group ' + part.name + ':');
+        L.push(T + T + 'attribute ' + part.name + '_' + m.base + ' default null');
+        part.patches.forEach(function (p) { L.push(T + T + 'attribute ' + p.name + ':'); layer(T + T + T, p.file, part); });
+      });
+    } else {
+      L.push(''); L.push(T + 'group face:');
+      m.expressions.forEach(function (e, i) { L.push(T + T + 'attribute ' + e.name + (i ? '' : ' default') + ' null'); });
+      m.parts.forEach(function (part) {
+        part.patches.forEach(function (p) {
+          var who = m.expressions.filter(function (e) { return e.patches.indexOf(p.name) >= 0; }).map(function (e) { return e.name; });
+          if (!who.length) return;
+          L.push(''); L.push(T + 'always:'); layer(T + T, p.file, part);
+          L.push(T + T + (when ? 'when ' + who.join(' or ') : 'if_any [' + who.map(quote).join(', ') + ']'));
+        });
+      });
+    }
+    L.push('');
+    return L.join('\n');
+  }
+
+  /* The same thing as plain data, for the web and for any engine with a JSON reader. Patch pictures are cropped; x / y say where they go. */
+  function manifest(m) {
+    var o = { format: 'sprite-splitter', version: 1, name: m.name, width: m.width, height: m.height, body: m.body, outfits: {}, patches: {}, expressions: {} };
+    m.outfits.forEach(function (f) { o.outfits[f.name] = f.file; });
+    m.parts.forEach(function (part) { part.patches.forEach(function (p) { o.patches[p.name] = { file: p.file, part: part.name, x: part.x, y: part.y, w: part.w, h: part.h }; }); });
+    m.expressions.forEach(function (e) { o.expressions[e.name] = e.patches.slice(); });
+    return o;
+  }
+
+  /* The web helper, written as a real function so it is checked like any other code; helper() gives its text for the zip. */
+  function runtime(root) {
+    'use strict';
+    function picture(src) {
+      return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('Cannot load ' + src)); }; i.src = src; });
+    }
+    /* from(manifest, folder) → promise of a sprite: { width, height, expressions, outfits, draw(ctx, expression, { outfit, x, y, scale }) } */
+    function from(man, folder) {
+      folder = folder || ''; if (folder && !/\/$/.test(folder)) folder += '/';
+      var files = [man.body], k;
+      for (k in man.outfits) files.push(man.outfits[k]);
+      for (k in man.patches) files.push(man.patches[k].file);
+      return Promise.all(files.map(function (f) { return picture(folder + f); })).then(function (list) {
+        var pic = {}; files.forEach(function (f, i) { pic[f] = list[i]; });
+        return {
+          manifest: man, width: man.width, height: man.height, expressions: Object.keys(man.expressions), outfits: Object.keys(man.outfits),
+          draw: function (ctx, expression, opt) {
+            opt = opt || {};
+            var x = opt.x || 0, y = opt.y || 0, s = opt.scale || 1, body = opt.outfit && man.outfits[opt.outfit] ? man.outfits[opt.outfit] : man.body;
+            ctx.drawImage(pic[body], x, y, man.width * s, man.height * s);
+            (man.expressions[expression] || []).forEach(function (id) { var p = man.patches[id]; ctx.drawImage(pic[p.file], x + p.x * s, y + p.y * s, p.w * s, p.h * s); });
+          }
+        };
+      });
+    }
+    /* load('lumi/manifest.json') → the same, read from a server (does not work from file://, use from() there) */
+    function load(url) {
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error('Cannot load ' + url); return r.json(); }).then(function (man) { return from(man, url.replace(/[^/]*$/, '')); });
+    }
+    root.SpriteSplit = { load: load, from: from };
+  }
+  function helper() {
+    return '/* sprite-split.js — draws a sprite made with Sprite Splitter on a canvas. No dependencies.\n' +
+      ' *   SpriteSplit.load("lumi/manifest.json").then(function (sprite) { sprite.draw(ctx, "happy"); });\n' +
+      ' *   sprite.draw(ctx, "happy", { outfit: "pajamas", x: 0, y: 0, scale: 0.5 });   sprite.expressions, sprite.outfits list the names */\n' +
+      '(' + runtime.toString() + ')(typeof self !== "undefined" ? self : this);\n';
+  }
+
+  /* A page that shows the result, for the web zip. The manifest is written into the page so it also opens straight from a folder. */
+  function example(m) {
+    var man = JSON.stringify(manifest(m)).replace(/</g, '\\u003c');
+    return ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<title>' + m.name + '</title>',
+      '<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#e9e6e0;font:16px system-ui,sans-serif;color:#2b2a33}',
+      'canvas{max-width:100%;max-height:78vh}nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px}',
+      'button{font:inherit;padding:8px 14px;border:1px solid #b9b4aa;border-radius:8px;background:#fbfaf7;cursor:pointer}button[aria-pressed=true]{background:#2b2a33;color:#fbfaf7}</style>',
+      '</head>', '<body>', '<main>', '<canvas id="view" width="' + m.width + '" height="' + m.height + '"></canvas>', '<nav id="faces"></nav>', '<nav id="outfits"></nav>', '</main>',
+      '<script src="sprite-split.js"><\/script>', '<script>', 'var MANIFEST = ' + man + ';',
+      'SpriteSplit.from(MANIFEST, "' + m.name + '/").then(function (sprite) {',
+      '  var ctx = document.getElementById("view").getContext("2d"), face = sprite.expressions[0], outfit = "";',
+      '  function draw() { ctx.clearRect(0, 0, sprite.width, sprite.height); sprite.draw(ctx, face, { outfit: outfit }); }',
+      '  function row(id, names, pick) {',
+      '    var nav = document.getElementById(id);',
+      '    names.forEach(function (n, i) {',
+      '      var b = document.createElement("button"); b.textContent = n || "base"; b.setAttribute("aria-pressed", i === 0);',
+      '      b.onclick = function () { [].forEach.call(nav.children, function (c) { c.setAttribute("aria-pressed", c === b); }); pick(n); draw(); };',
+      '      nav.appendChild(b);',
+      '    });',
+      '  }',
+      '  row("faces", sprite.expressions, function (n) { face = n; });',
+      '  if (sprite.outfits.length) row("outfits", [""].concat(sprite.outfits), function (n) { outfit = n; });',
+      '  draw();',
+      '});', '<\/script>', '</body>', '</html>', ''].join('\n');
+  }
+
+  /* Which picture the others are compared with when nobody says: the one called normal / base / default…, else the one whose
+   * name is nothing but the shared beginning, else the first. */
+  function baseOf(names) {
+    var stems = names.map(function (n) { return String(n).replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''); }), i;
+    for (i = 0; i < stems.length; i++) if (/(^|[\s_\-.])(normal|neutral|default|base|idle|plain|通常|普通|基本|預設|默认)$/i.test(stems[i])) return i;
+    i = labels(names).labels.indexOf('');
+    return i >= 0 ? i : 0;
+  }
+
+  /* The line of code that puts one look on screen: showLine(model, { format: 'renpy' | 'web', by }, expression, outfit or '').
+   * Ren'Py keeps the attributes it was last given, so the line names the clothes and (by part) every part each time. */
+  function showLine(m, o, face, outfit) {
+    o = o || {};
+    if (o.format === 'web') return 'sprite.draw(ctx, ' + quote(face) + (outfit ? ', { outfit: ' + quote(outfit) + ' }' : '') + ');';
+    var words = [m.name], e = null;
+    if (m.outfits.length) words.push(outfit || m.wear);
+    if (o.by === 'part') {
+      m.expressions.forEach(function (x) { if (x.name === face) e = x; });
+      m.parts.forEach(function (part) { var mine = part.name + '_' + m.base; part.patches.forEach(function (p) { if (e && e.patches.indexOf(p.name) >= 0) mine = p.name; }); words.push(mine); });
+    } else words.push(face);
+    return 'show ' + words.join(' ');
+  }
+
+  /* The note that goes with the result. job: { format, options: { by, mode }, lang: 'en' | 'zh', folder: true when it is a folder and not a zip } */
+  function readme(m, job) {
+    var web = job.format === 'web', zh = job.lang === 'zh', L = [], o = job.options || {}, box = job.folder ? (zh ? '這個資料夾' : 'this folder') : (zh ? '這個 zip' : 'this zip');
+    L.push(m.name + ' — Sprite Splitter');
+    L.push(m.pictures + (zh ? ' 張圖 → 1 張身體＋' + m.patches + ' 個貼片' : ' pictures → 1 body + ' + m.patches + ' patches') + (m.outfits.length ? (zh ? '＋' + m.outfits.length + ' 套服裝' : ' + ' + m.outfits.length + ' outfit(s)') : ''));
+    L.push('');
+    if (web) {
+      L.push(zh ? '網頁用法' : 'On a web page');
+      L.push(zh ? '  1. 把 ' + m.name + '/ 資料夾和 sprite-split.js 放進你的網站。' : '  1. Put the ' + m.name + '/ folder and sprite-split.js on your site.');
+      L.push(zh ? '  2. 打開 example.html 看結果。它把 manifest 直接寫在頁面裡，所以不用伺服器也能開。' : '  2. Open example.html to see it. It has the manifest written into the page, so it opens without a server.');
+      L.push(zh ? '  3. 放到網站上之後，改成讀取 manifest 檔：' : '  3. On your site, load the manifest file instead:');
+      L.push('       SpriteSplit.load("' + m.name + '/manifest.json").then(function (sprite) { sprite.draw(ctx, "' + (m.expressions[1] || m.expressions[0]).name + '"); });');
+      L.push(zh ? '  其他引擎：讀 manifest.json，先畫 body，再把該表情列出的 patches 依 x、y 疊上去。' : '  Any other engine: read manifest.json, draw the body, then draw the patches listed for the expression at their x, y.');
+    } else {
+      L.push(zh ? "Ren'Py 用法" : "In Ren'Py");
+      L.push(zh ? '  1. 把' + box + '裡的 game/ 併進你專案的 game/ 資料夾。' : '  1. Merge the game/ folder of ' + box + ' into the game/ folder of your project.');
+      L.push(zh ? '  2. 在劇本裡：' : '  2. In your script:');
+      L.push('       show ' + m.name + (o.by === 'part' ? ' ' + ((m.expressions[1] || m.expressions[0]).patches.join(' ')) : m.expressions[1] ? ' ' + m.expressions[1].name : ''));
+      L.push(zh ? '  所有名稱都寫在 game/' + m.name + '_layered.rpy 開頭。' : '  Every name is listed at the top of game/' + m.name + '_layered.rpy.');
+      if (o.mode === 'when' && o.by !== 'part') L.push(zh ? "  這份程式碼用了 when，需要 Ren'Py 8.4 以上。" : "  This code uses `when`, which needs Ren'Py 8.4 or later.");
+    }
+    L.push('');
+    L.push(zh ? '身體是你原本的檔案，一個位元組都沒改。貼片只在有變化的地方有像素，邊緣留了 2 px 柔邊。' : 'The body is your own file, byte for byte. A patch has pixels only where something changes, with a soft 2 px rim.');
+    if (/\.webp$/.test((m.parts[0] && m.parts[0].patches[0] || {}).file || '')) L.push(zh ? '貼片是 WebP（品質 92，透明度無損）；每張圖都已用這些檔案重組比對過。' : 'The patches are WebP (quality 92, exact transparency); every picture was rebuilt from these very files and compared.');
+    L.push('');
+    return L.join('\r\n');
+  }
+
+  /* A page to look at the result with: every expression as a close-up of the face, the whole picture large, the clothes to switch,
+   * and the line of code that puts the look on screen. preview(model, { dir, full, format, by, stats }) → HTML text.
+   *   dir    where the pictures are, seen from the page ("game/images/momo/")
+   *   full   the patch pictures are as large as the body (the full-size Ren'Py layout)
+   *   stats  { before, after } in bytes, for the line at the top (optional); with `added` (bytes of patches on top of the one
+   *          picture everything was made from) that is shown instead */
+  function preview(m, info) {
+    info = info || {};
+    var man = manifest(m), W = m.width, H = m.height, x0 = W, y0 = H, x1 = 0, y1 = 0, codes = {}, k;
+    if (info.full) for (k in man.patches) { man.patches[k].x = 0; man.patches[k].y = 0; man.patches[k].w = W; man.patches[k].h = H; }
+    m.parts.forEach(function (p) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + p.w); y1 = Math.max(y1, p.y + p.h); });
+    var side = Math.min(Math.max(W, H), Math.round(Math.max(x1 - x0, y1 - y0) * 1.7)), fw = Math.min(W, side), fh = Math.min(H, side);
+    var face = m.parts.length ? { x: Math.max(0, Math.min(W - fw, Math.round((x0 + x1 - fw) / 2))), y: Math.max(0, Math.min(H - fh, Math.round((y0 + y1 - fh) / 2))), w: fw, h: fh } : { x: 0, y: 0, w: W, h: H };
+    [''].concat(m.outfits.map(function (f) { return f.name; })).forEach(function (f) { codes[f] = {}; m.expressions.forEach(function (e) { codes[f][e.name] = showLine(m, info, e.name, f); }); });
+    var data = JSON.stringify({ man: man, dir: info.dir || '', codes: codes, face: face, stats: info.stats || null, base: m.wear }).replace(/</g, '\\u003c');
+    return ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<title>' + m.name + ' — Sprite Splitter</title>',
+      '<style>',
+      ':root{--paper:oklch(0.935 0.028 188);--sheet:oklch(0.985 0.008 188);--ink:oklch(0.26 0.03 270);--ink-2:oklch(0.44 0.03 270);--gold:oklch(0.83 0.15 84);--gold-soft:oklch(0.94 0.07 88);--mat:oklch(0.38 0.035 200);--mat-line:oklch(0.43 0.035 200);--ok:oklch(0.5 0.13 155);',
+      'font:15px/1.45 ui-rounded,"Segoe UI","Microsoft JhengHei UI","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper)}',
+      '*{box-sizing:border-box}body{margin:0;padding:16px 20px 24px}:focus-visible{outline:3px solid oklch(0.58 0.17 255);outline-offset:2px}',
+      'header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:14px}h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-0.015em}',
+      '.stats{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 0 auto;padding:0;list-style:none}',
+      '.stats li{padding:3px 12px;border:1.5px solid var(--ink);border-radius:99px;background:var(--sheet);font-weight:700;font-variant-numeric:tabular-nums}',
+      '.stats .ok{background:var(--ok);border-color:var(--ok);color:var(--sheet)}',
+      'main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,44%);gap:16px;align-items:start}',
+      '.mat{display:grid;place-items:center;padding:16px;border:1.5px solid var(--ink);border-radius:18px;background-color:var(--mat);',
+      'background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);background-size:24px 24px}',
+      '.mat canvas{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 190px)}',
+      '.code{display:flex;align-items:center;gap:10px;margin-top:10px}',
+      'code{flex:1;min-width:0;overflow:auto;white-space:nowrap;padding:9px 12px;border-radius:10px;background:var(--ink);color:oklch(0.94 0.02 188);font:14px ui-monospace,"Cascadia Mono",Consolas,monospace}',
+      'button{font:inherit;font-weight:700;color:var(--ink);cursor:pointer}',
+      '.copy{padding:8px 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--gold);box-shadow:0 3px 0 var(--ink)}.copy:active{transform:translateY(3px);box-shadow:none}',
+      '.side{display:grid;gap:12px;padding:14px;border:1.5px solid var(--ink);border-radius:18px;background:var(--sheet)}',
+      '.pills{display:flex;flex-wrap:wrap;gap:6px}.pills button{padding:4px 14px;border:1.5px solid var(--ink);border-radius:99px;background:var(--sheet)}.pills button[aria-pressed=true]{background:var(--gold)}',
+      '.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin:0;padding:0;list-style:none}',
+      '.faces button{display:grid;gap:4px;width:100%;padding:5px;border:1.5px solid transparent;border-radius:12px;background:none;font-size:13px}',
+      '.faces button[aria-pressed=true]{border-color:var(--ink);background:var(--gold-soft)}',
+      '.faces canvas{display:block;width:100%;height:auto;border:1.5px solid var(--ink);border-radius:9px;background:var(--mat)}',
+      '.faces span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '#err{margin:10px 0 0;color:oklch(0.53 0.2 27);font-weight:700}',
+      '@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.stats{margin-left:0}}',
+      '</style>', '</head>', '<body>',
+      '<header><h1>' + m.name + '</h1><ul class="stats" id="stats"></ul></header>',
+      '<main>',
+      '<section><div class="mat"><canvas id="big" width="' + W + '" height="' + H + '"></canvas></div>',
+      '<div class="code"><code id="code"></code><button class="copy" id="copy" type="button">Copy</button></div><p id="err" role="alert"></p></section>',
+      '<section class="side"><div class="pills" id="outfits" hidden></div><ul class="faces" id="faces"></ul></section>',
+      '</main>',
+      '<script>', '(' + runtime.toString() + ')(self);', 'var D = ' + data + ';',
+      'var man = D.man, zh = /^zh/i.test(navigator.language || "");',
+      'function $(i) { return document.getElementById(i); }',
+      'function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }',
+      'function stat(text, ok) { var li = document.createElement("li"); li.textContent = text; if (ok) li.className = "ok"; $("stats").appendChild(li); }',
+      'document.documentElement.lang = zh ? "zh-Hant" : "en"; $("copy").textContent = zh ? "複製" : "Copy";',
+      'SpriteSplit.from(man, D.dir).then(function (sprite) {',
+      '  var face = sprite.expressions[0], outfit = "", big = $("big").getContext("2d"), cells = [], nf = sprite.expressions.length, no = sprite.outfits.length;',
+      '  stat("✓ " + nf + (zh ? " 個表情" : nf === 1 ? " expression" : " expressions"), true);',
+      '  if (no) { stat(no + (zh ? " 套服裝" : no === 1 ? " outfit" : " outfits")); stat(nf * (no + 1) + (zh ? " 種樣子" : " looks")); }',
+      '  if (D.stats && D.stats.added) stat((zh ? "1 張圖 + " : "1 picture + ") + kb(D.stats.added));',
+      '  else if (D.stats && D.stats.before) stat(kb(D.stats.before) + " → " + kb(D.stats.after));',
+      '  function draw() {',
+      '    big.clearRect(0, 0, man.width, man.height); sprite.draw(big, face, { outfit: outfit });',
+      '    $("code").textContent = D.codes[outfit][face];',
+      '    cells.forEach(function (c) {',
+      '      var s = c.cv.width / D.face.w; c.ctx.clearRect(0, 0, c.cv.width, c.cv.height);',
+      '      sprite.draw(c.ctx, c.name, { outfit: outfit, x: -D.face.x * s, y: -D.face.y * s, scale: s });',
+      '      c.b.setAttribute("aria-pressed", String(c.name === face));',
+      '    });',
+      '  }',
+      '  sprite.expressions.forEach(function (n) {',
+      '    var li = document.createElement("li"), b = document.createElement("button"), cv = document.createElement("canvas"), sp = document.createElement("span");',
+      '    cv.width = 216; cv.height = Math.round(216 * D.face.h / D.face.w); sp.textContent = n; b.type = "button"; b.appendChild(cv); b.appendChild(sp);',
+      '    b.onclick = function () { face = n; draw(); };',
+      '    li.appendChild(b); $("faces").appendChild(li); cells.push({ name: n, b: b, cv: cv, ctx: cv.getContext("2d") });',
+      '  });',
+      '  if (no) {',
+      '    $("outfits").hidden = false;',
+      '    [""].concat(sprite.outfits).forEach(function (n, i) {',
+      '      var b = document.createElement("button"); b.type = "button"; b.textContent = n || D.base; b.setAttribute("aria-pressed", String(i === 0));',
+      '      b.onclick = function () { outfit = n; [].forEach.call($("outfits").children, function (c) { c.setAttribute("aria-pressed", String(c === b)); }); draw(); };',
+      '      $("outfits").appendChild(b);',
+      '    });',
+      '  }',
+      '  $("copy").onclick = function () {',
+      '    function pick() { var r = document.createRange(), s = getSelection(); r.selectNodeContents($("code")); s.removeAllRanges(); s.addRange(r); }',
+      '    function done() { $("copy").textContent = zh ? "已複製" : "Copied"; setTimeout(function () { $("copy").textContent = zh ? "複製" : "Copy"; }, 1200); }',
+      '    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText($("code").textContent).then(done, pick); else pick();',
+      '  };',
+      '  draw();',
+      '}, function (e) { $("err").textContent = String(e && e.message || e); });',
+      '<\/script>', '</body>', '</html>', ''].join('\n');
+  }
+
+  return { ident: ident, unique: unique, labels: labels, model: model, renpy: renpy, manifest: manifest, helper: helper, example: example, runtime: runtime,
+    baseOf: baseOf, showLine: showLine, readme: readme, preview: preview };
+});
+
+/* ---- i18n.js ---- */
+/* Sprite Splitter — the words, in English and Traditional Chinese. SplitText.t('key', { n: 3 }) fills {n}. */
+(function (root) {
+  'use strict';
+  var TEXT = {
+    en: {
+      title: 'Sprite Splitter', demo: 'Demo', other: '中文',
+      'drop.h': 'Drop your expression pictures here',
+      'drop.p': 'Same size, same pose, different faces. Nothing is uploaded: the pictures never leave this page.',
+      'drop.pick': 'Choose pictures', 'drop.sample': 'Try the sample', 'drop.over': 'Let go to add them',
+      'how.1': 'Full pictures in', 'how.1p': 'One picture per expression, as you already export them.',
+      'how.2': 'One body, small patches', 'how.2p': 'Only what changes is cut out. Identical eyes and mouths are kept once.',
+      'how.3': 'Checked, then exported', 'how.3p': 'Every picture is rebuilt and compared before you get the zip.',
+      'list.h': 'Pictures', 'list.add': 'Add', 'list.clear': 'Start over', 'list.remove': 'Remove {name}', 'list.name': 'Name of {name}',
+      'role.base': 'Base', 'role.expr': 'Expression', 'role.outfit': 'Outfit', 'role.skip': 'Leave out', 'role.of': 'Role of {name}',
+      'view.original': 'Original', 'view.rebuilt': 'Rebuilt', 'view.diff': 'Difference', 'view.lines': 'Cut lines', 'view.zoom': 'Zoom on the face', 'view.h': 'Preview',
+      'view.hold': 'Hold on the picture to see the original', 'view.wear': 'Clothes', 'view.wear.base': 'base',
+      'cap.base': 'The body. Every other picture is drawn on top of this one.',
+      'cap.expr': 'Body + {n} {patches} · largest difference {d} / 255', 'w.patch.1': 'patch', 'w.patch.n': 'patches', 'w.outfit.1': 'outfit', 'w.outfit.n': 'outfits',
+      'cap.same': 'Same as the body: no patch needed.',
+      'cap.outfit': 'A whole picture of its own. Expressions are drawn on top of it.',
+      'cap.skip': 'Left out.', 'cap.bad': '{n} pixels differ from the original', 'cap.diff': 'Rebuilt against original. Black: identical. Dim: within the tolerance (file noise). Bright: off.',
+      'sum.h': 'Result', 'sum.line': '{pics} pictures → 1 body + {n} {patches}', 'sum.fits': '+ {n} {outfits}', 'sum.looks': '{n} looks in all',
+      'sum.before': 'Before', 'sum.after': 'After', 'sum.saved': '{p}% smaller', 'sum.none': 'Nothing differs from the base yet.',
+      'parts.h': 'Parts', 'parts.name': 'Name of part {n}', 'parts.size': '{w} × {h} px', 'parts.used': 'Used by: {list}', 'parts.face': 'face', 'parts.eyes': 'eyes', 'parts.mouth': 'mouth', 'parts.n': 'part{n}',
+      'chk.h': 'Checks', 'chk.ok': 'All {n} expressions are rebuilt correctly. Largest difference: {d} / 255.',
+      'chk.ok.lossy': 'All {n} expressions are rebuilt within the tolerance. Largest difference: {d} / 255 (WebP patches are not exact; PNG ones are).',
+      'chk.erase': '{name}: {n} px cannot be rebuilt. This picture removes something the base has; try it as the base.',
+      'chk.clash': '{name}: these clothes also change the face ({n} px). Expressions will not fit on it.',
+      'chk.far': '{name}: looks like a different picture ({p}% differs). Left out.', 'chk.far.n': '{names}: these look like different pictures. Left out.',
+      'chk.size.n': '{names}: not the size of the base. Left out.', 'chk.decode.n': '{names}: these files could not be read as pictures.', 'chk.same.n': '{names}: identical to the base.',
+      'chk.size': '{name}: {w} × {h}, but the base is {bw} × {bh}. Left out.',
+      'chk.decode': '{name}: this file could not be read as a picture.',
+      'chk.same': '{name}: identical to the base.',
+      'chk.strays': '{n} picture(s): many scattered pixels were ignored as noise (up to {max}). If a small detail is missing, lower the tolerance.',
+      'chk.many': '{n} separate parts. A larger margin groups them.',
+      'tune.h': 'Fine-tune', 'tune.t': 'Tolerance', 'tune.tp': 'How different a pixel must be to count as changed. Lower finds more.', 'tune.m': 'Margin', 'tune.mp': 'Extra pixels around each change. More groups nearby changes.', 'tune.auto': 'Auto',
+      'exp.h': 'Export', 'exp.name': 'Image name', 'exp.format': 'For', 'exp.renpy': "Ren'Py", 'exp.web': 'Web / JSON',
+      'exp.by': 'Shown by', 'exp.by.expression': 'Expression', 'exp.by.part': 'Part (mix eyes and mouth)',
+      'exp.mode': 'Conditions', 'exp.mode.if_any': 'if_any (every version)', 'exp.mode.when': 'when (8.4 and later)',
+      'exp.layout': 'Placement', 'exp.layout.full': 'Full-size PNG (larger files)', 'exp.layout.crop': 'Small picture + pos',
+      'exp.patch': 'Patches', 'exp.patch.png': 'PNG (exact)', 'exp.patch.webp': 'WebP (small)',
+      'exp.code': 'Code', 'exp.go': 'Download .zip', 'exp.busy': 'Packing…', 'exp.done': 'Saved {name} ({size})',
+      'exp.demo': 'Saving the zip is part of the full version.', 'exp.buy': 'Get the full version', 'exp.blocked': 'Fix the red checks first, or leave those pictures out.',
+      'busy.read': 'Reading {i} / {n}', 'busy.cut': 'Cutting', 'err.none': 'No pictures in what you dropped (PNG, WebP or JPEG).',
+      'drop.one': 'Only one picture? Drop it: the page shows how to get its expressions drawn.',
+      'drop.one.demo': 'Only one picture? Drawing its expressions is part of the full version; it runs on your own graphics card.',
+      'drop.h.local': 'Drop one finished picture here',
+      'how.1.local': 'One picture in', 'how.1p.local': 'Its face is redrawn into expressions on this computer. A set you already have works too.',
+      'drop.p.local': 'Its face is redrawn into {n} expressions on this computer, then split into patches. Already have a set of expression pictures? Drop them all. Nothing leaves this computer.',
+      'one.x': 'Another picture', 'one.look': 'Character', 'one.eyes': 'Eye colour',
+      'one.tags': 'Tag words your image model knows. They keep the face close to the original; leave them empty if unsure.',
+      'one.auto.look': 'Looking at the picture…', 'one.auto.filled': 'Filled in from the picture. Change anything that is off.',
+      'one.auto.need': 'These can fill themselves in from the picture: that takes open models fetched once ({mb} MB, from huggingface.co). The picture is not sent anywhere. Or type them, or leave them empty.',
+      'one.auto.dl': 'Download and fill in', 'one.auto.fetch': 'Downloading {got} / {total} MB…',
+      'one.auto.failed': 'The picture could not be read by itself. Type the tag words, or leave them empty.',
+      'one.go': 'Draw {n} expressions', 'one.again': 'Draw again, differently',
+      'one.time': 'About 20 s each on an 8 GB graphics card. The first one also waits 2 to 3 minutes for the model.',
+      'one.lacks': 'No image model was given yet, so nothing can be drawn. Stop the page (Ctrl+C in its window) and start it again with:',
+      'one.s.send': 'Reading the picture…', 'one.s.download': 'Fetching the two detectors (85 MB, once)…', 'one.s.load': 'Face found. Loading the image model…', 'one.s.draw': 'Drawing {i} / {n}',
+      'one.s.kept': 'Drawn before. Fetching…', 'one.s.fetch': 'Fetching the pictures…', 'one.s.slow': 'No graphics card was found: this will be very slow.',
+      'one.err.needs_model': 'Finding the face needs two open detector models that are not on this computer yet (85 MB from huggingface.co, fetched once). The picture itself is not sent anywhere.',
+      'one.dl': 'Download and continue',
+      'one.err.no_face': 'No face was found in this picture.', 'one.err.busy': 'Another picture is still being drawn. Try again when it is done.',
+      'one.err.needs_model_file': 'The image model file was not found.', 'one.err.needs_python': 'Python could not be started.', 'one.err.needs_packages': 'Something the drawing needs is not installed.',
+      'one.err.redraw_failed': 'The drawing stopped.', 'one.err.unreadable': 'This file cannot be read as a picture.',
+      'one.err.net': 'The page lost the program that draws. Is its window still open?',
+      'one.file.h': 'Opened by itself, this page only splits a set of pictures.', 'one.file.p': 'Drawing expressions from one picture uses your graphics card. Two ways:',
+      'one.file.a': 'Tell your AI agent', 'one.file.a.say': "Make expressions from {name} for Ren'Py", 'one.file.b': 'Or start this page with drawing switched on, then drop the picture there',
+      'one.copy': 'Copy', 'one.copied': 'Copied',
+      'one.demo.h': 'The demo only splits a set of pictures.',
+      'one.demo.p': 'Drawing expressions from one picture is part of the full version. It runs on your own graphics card (8 GB or more); nothing is uploaded.',
+      'why.size': '{w} × {h}: not the size of the base', 'why.decode': 'Cannot be read as a picture', 'why.far': 'Looks like another picture ({p}% differs)',
+      'size.kb': '{n} KB', 'size.mb': '{n} MB'
+    },
+    zh: {
+      title: '差分拆解器', demo: '試用版', other: 'EN',
+      'drop.h': '把表情差分圖拖進來',
+      'drop.p': '同尺寸、同姿勢、不同表情。圖片不會上傳，全程只在這個頁面裡處理。',
+      'drop.pick': '選擇圖片', 'drop.sample': '用範例試試', 'drop.over': '放開就加入',
+      'how.1': '整張圖丟進來', 'how.1p': '一個表情一張，照你平常輸出的樣子就行。',
+      'how.2': '一張身體＋小貼片', 'how.2p': '只切出有變的地方；一樣的眼睛、嘴巴只留一份。',
+      'how.3': '驗證後才匯出', 'how.3p': '每張圖都會重組回去比對，沒問題才給你 zip。',
+      'list.h': '圖片', 'list.add': '加入', 'list.clear': '重新開始', 'list.remove': '移除 {name}', 'list.name': '{name} 的名稱',
+      'role.base': '底圖', 'role.expr': '表情', 'role.outfit': '服裝', 'role.skip': '略過', 'role.of': '{name} 的用途',
+      'view.original': '原圖', 'view.rebuilt': '重組', 'view.diff': '差異', 'view.lines': '裁切線', 'view.zoom': '放大臉部', 'view.h': '預覽',
+      'view.hold': '按住圖片可對照原圖', 'view.wear': '服裝', 'view.wear.base': '原本',
+      'cap.base': '身體。其他每張圖都疊在這張上面。',
+      'cap.expr': '身體＋{n} 個貼片 · 最大差異 {d} / 255', 'w.patch.1': '', 'w.patch.n': '', 'w.outfit.1': '', 'w.outfit.n': '',
+      'cap.same': '和身體一樣，不需要貼片。',
+      'cap.outfit': '自成一張完整的圖，表情會疊在它上面。',
+      'cap.skip': '已略過。', 'cap.bad': '有 {n} 個像素和原圖不同', 'cap.diff': '重組對照原圖。全黑：完全一致。暗色：在容許差內（檔案雜訊）。亮色：有出入。',
+      'sum.h': '結果', 'sum.line': '{pics} 張圖 → 1 張身體＋{n} 個貼片', 'sum.fits': '＋{n} 套服裝', 'sum.looks': '共可組出 {n} 種樣子',
+      'sum.before': '拆解前', 'sum.after': '拆解後', 'sum.saved': '小了 {p}%', 'sum.none': '目前沒有和底圖不同的地方。',
+      'parts.h': '部位', 'parts.name': '第 {n} 個部位的名稱', 'parts.size': '{w} × {h} px', 'parts.used': '使用的表情：{list}', 'parts.face': 'face', 'parts.eyes': 'eyes', 'parts.mouth': 'mouth', 'parts.n': 'part{n}',
+      'chk.h': '檢查', 'chk.ok': '{n} 個表情都能正確重組。最大差異：{d} / 255。',
+      'chk.ok.lossy': '{n} 個表情都能在容許差內重組。最大差異：{d} / 255（WebP 貼片不是完全無損，PNG 才是）。',
+      'chk.erase': '{name}：有 {n} px 無法重組。這張圖少了底圖有的東西，可以改用它當底圖。',
+      'chk.clash': '{name}：這套服裝連臉也變了（{n} px），表情疊上去會對不上。',
+      'chk.far': '{name}：看起來是另一張圖（{p}% 不同），已略過。', 'chk.far.n': '{names}：看起來是別的圖，已略過。',
+      'chk.size.n': '{names}：尺寸和底圖不同，已略過。', 'chk.decode.n': '{names}：這些檔案讀不出圖片。', 'chk.same.n': '{names}：和底圖完全相同。',
+      'chk.size': '{name}：{w} × {h}，但底圖是 {bw} × {bh}，已略過。',
+      'chk.decode': '{name}：這個檔案讀不出圖片。',
+      'chk.same': '{name}：和底圖完全相同。',
+      'chk.strays': '有 {n} 張圖：忽略了不少零散像素（最多 {max} 個），當成雜訊。如果少了小細節，把容許差調低。',
+      'chk.many': '有 {n} 個分開的部位。把邊距調大可以合併。',
+      'tune.h': '微調', 'tune.t': '容許差', 'tune.tp': '像素差多少才算有變。調低會抓到更多。', 'tune.m': '邊距', 'tune.mp': '每處變化往外多留幾個像素。調大會把相鄰的變化併在一起。', 'tune.auto': '自動',
+      'exp.h': '匯出', 'exp.name': '圖片名稱', 'exp.format': '用途', 'exp.renpy': "Ren'Py", 'exp.web': '網頁／JSON',
+      'exp.by': '切換方式', 'exp.by.expression': '整個表情', 'exp.by.part': '各部位（眼、嘴自由搭配）',
+      'exp.mode': '條件寫法', 'exp.mode.if_any': 'if_any（所有版本）', 'exp.mode.when': 'when（8.4 以後）',
+      'exp.layout': '擺放方式', 'exp.layout.full': '整張大小的 PNG（檔案較大）', 'exp.layout.crop': '小圖＋pos',
+      'exp.patch': '貼片格式', 'exp.patch.png': 'PNG（無損）', 'exp.patch.webp': 'WebP（較小）',
+      'exp.code': '程式碼', 'exp.go': '下載 .zip', 'exp.busy': '打包中…', 'exp.done': '已存成 {name}（{size}）',
+      'exp.demo': '存成 zip 是完整版的功能。', 'exp.buy': '取得完整版', 'exp.blocked': '先處理紅色的檢查項目，或把那幾張圖略過。',
+      'busy.read': '讀取中 {i} / {n}', 'busy.cut': '裁切中', 'err.none': '拖進來的東西裡沒有圖片（PNG、WebP 或 JPEG）。',
+      'drop.one': '只有一張圖？拖進來，頁面會告訴你怎麼先把表情畫出來。',
+      'drop.one.demo': '只有一張圖？畫出表情是完整版的功能，在你自己的顯示卡上跑。',
+      'drop.h.local': '把一張完成的角色圖拖進來',
+      'how.1.local': '丟一張圖進來', 'how.1p.local': '臉會在這台電腦上重畫成各種表情；已經有整組表情圖也可以。',
+      'drop.p.local': '會在這台電腦上把臉重畫成 {n} 個表情，再拆成貼片。已經有整組表情圖？一起拖進來就行。圖片不會離開這台電腦。',
+      'one.x': '換一張', 'one.look': '角色', 'one.eyes': '眼睛顏色',
+      'one.tags': '填繪圖模型認得的標籤詞（英文），臉會更貼近原圖；不確定可以留空。',
+      'one.auto.look': '正在看這張圖…', 'one.auto.filled': '已經照圖片填好了，不對的地方可以直接改。',
+      'one.auto.need': '這兩格可以讓程式看圖自己填：需要先下載開源模型（{mb} MB，來自 huggingface.co，只下載一次），圖片不會傳出去。也可以自己填，或留空。',
+      'one.auto.dl': '下載並自動填', 'one.auto.fetch': '下載中 {got} / {total} MB…',
+      'one.auto.failed': '這張圖沒辦法自動讀出來。請自己填標籤詞，或留空。',
+      'one.go': '畫出 {n} 個表情', 'one.again': '重畫一組不一樣的',
+      'one.time': '8 GB 顯示卡大約 20 秒一個；第一個要先等模型載入 2～3 分鐘。',
+      'one.lacks': '還沒指定繪圖模型，所以沒辦法畫。先關掉啟動這一頁的視窗（Ctrl+C），再用這一行重新啟動：',
+      'one.s.send': '讀取圖片…', 'one.s.download': '下載兩個偵測模型（85 MB，只有第一次）…', 'one.s.load': '找到臉了，載入繪圖模型中…', 'one.s.draw': '繪製中 {i} / {n}',
+      'one.s.kept': '之前畫過了，取回中…', 'one.s.fetch': '取回圖片…', 'one.s.slow': '沒有找到顯示卡：會非常慢。',
+      'one.err.needs_model': '找臉需要兩個開源偵測模型，這台電腦還沒有（85 MB，來自 huggingface.co，只下載一次）。圖片本身不會傳出去。',
+      'one.dl': '下載並繼續',
+      'one.err.no_face': '這張圖裡找不到臉。', 'one.err.busy': '上一張還在畫，等它畫完再試。',
+      'one.err.needs_model_file': '找不到繪圖模型檔。', 'one.err.needs_python': 'Python 無法啟動。', 'one.err.needs_packages': '畫圖需要的套件還沒裝好。',
+      'one.err.redraw_failed': '繪圖中斷了。', 'one.err.unreadable': '這個檔案讀不出圖片。',
+      'one.err.net': '頁面連不上負責畫圖的程式，它的視窗還開著嗎？',
+      'one.file.h': '這一頁單獨打開時，只能拆解整組表情圖。', 'one.file.p': '從一張圖畫出表情要用到顯示卡，有兩個做法：',
+      'one.file.a': '對你的 AI agent 說', 'one.file.a.say': "用 {name} 做表情差分，給 Ren'Py 用", 'one.file.b': '或是用這一行啟動「會畫圖的頁面」，再把圖拖進去',
+      'one.copy': '複製', 'one.copied': '已複製',
+      'one.demo.h': '試用版只能拆解整組表情圖。',
+      'one.demo.p': '從一張圖畫出表情是完整版的功能：在你自己的顯示卡（8 GB 以上）上跑，圖片不會上傳。',
+      'why.size': '{w} × {h}，和底圖尺寸不同', 'why.decode': '讀不出圖片', 'why.far': '看起來是另一張圖（{p}% 不同）',
+      'size.kb': '{n} KB', 'size.mb': '{n} MB'
+    }
+  };
+  var lang = 'en';
+  try { lang = localStorage.getItem('ss.lang') || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'); } catch (e) { /* storage may be closed; English then */ }
+  if (!TEXT[lang]) lang = 'en';
+  function t(key, vars) {
+    var s = TEXT[lang][key]; if (s === undefined) s = TEXT.en[key]; if (s === undefined) return key;
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? vars[k] : m; });
+  }
+  function count(n, word) { return t('w.' + word + (n === 1 ? '.1' : '.n')); }      /* "patch" or "patches"; languages without a plural leave both empty */
+  function size(bytes) { return bytes >= 1048576 ? t('size.mb', { n: (bytes / 1048576).toFixed(bytes >= 10485760 ? 1 : 2) }) : t('size.kb', { n: Math.max(1, Math.round(bytes / 1024)) }); }
+  root.SplitText = {
+    t: t, size: size, count: count, keys: function () { return Object.keys(TEXT.en); }, has: function (l, k) { return TEXT[l][k] !== undefined; },
+    get lang() { return lang; },
+    set lang(v) { if (TEXT[v]) { lang = v; try { localStorage.setItem('ss.lang', v); } catch (e) { /* not kept, that is all */ } } }
+  };
+})(typeof self !== 'undefined' ? self : this);
+
+/* ---- sample.js ---- */
+/* Sprite Splitter — the built-in sample: a small figure drawn here by code, seven faces and a second set of clothes.
+ * It exists so the tool can be tried without any pictures of your own. SplitSample.files() → promise of PNG Files. */
+(function (root) {
+  'use strict';
+  var W = 600, H = 800, HAIR = '#2f3a66', HAIR_LIT = '#4a5a94', SKIN = '#ffe6d5', SKIN_SHADE = '#f6cfb9', LINE = '#2a2440';
+  var FACES = {
+    normal: { eyes: 'open', brows: 'flat', mouth: 'soft' }, smile: { eyes: 'arc', brows: 'flat', mouth: 'grin' }, blink: { eyes: 'shut', brows: 'flat', mouth: 'soft' },
+    surprised: { eyes: 'wide', brows: 'up', mouth: 'oh' }, angry: { eyes: 'half', brows: 'in', mouth: 'frown' }, wink: { eyes: 'wink', brows: 'flat', mouth: 'grin' },
+    sad: { eyes: 'open', brows: 'out', mouth: 'frown' }
+  };
+  function oval(c, x, y, rx, ry, fill) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
+  function curve(c, x0, y0, cx, cy, x1, y1, width, color) { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.lineWidth = width; c.strokeStyle = color; c.stroke(); }
+
+  function eye(c, cx, kind) {
+    if (kind === 'shut') return curve(c, cx - 30, 396, cx, 416, cx + 30, 396, 7, LINE);
+    if (kind === 'arc') return curve(c, cx - 30, 408, cx, 378, cx + 30, 408, 7, LINE);
+    var wide = kind === 'wide', half = kind === 'half';
+    c.save();
+    if (half) { c.beginPath(); c.rect(cx - 40, 392, 80, 60); c.clip(); }
+    oval(c, cx, 399, wide ? 31 : 29, wide ? 31 : 27, '#fffdf8');
+    var g = c.createLinearGradient(0, 376, 0, 426); g.addColorStop(0, '#3d2f8f'); g.addColorStop(1, '#4fb4c8');
+    oval(c, cx, 401, wide ? 14 : 21, wide ? 16 : 25, g);
+    oval(c, cx, 402, wide ? 6 : 9, wide ? 7 : 12, '#1c1638');
+    oval(c, cx - (wide ? 5 : 8), 390, wide ? 4 : 7, wide ? 4 : 7, '#ffffff');
+    if (!wide) oval(c, cx + 9, 412, 3, 3, '#ffffff');
+    c.restore();
+    if (half) curve(c, cx - 33, 392, cx, 390, cx + 33, 392, 8, LINE);
+    else curve(c, cx - 33, wide ? 388 : 392, cx, wide ? 352 : 360, cx + 33, wide ? 388 : 392, 7, LINE);
+  }
+  function brow(c, cx, kind, side) {      /* side: -1 = the left one on screen, 1 = the right one */
+    var out = cx + side * 28, inn = cx - side * 26, y = kind === 'up' ? 344 : 357;
+    if (kind === 'in') curve(c, out, 349, cx, 350, inn, 361, 5, HAIR);
+    else if (kind === 'out') curve(c, out, 361, cx, 350, inn, 349, 5, HAIR);
+    else curve(c, out, y + 1, cx, y - (kind === 'up' ? 10 : 6), inn, y + 1, 5, HAIR);
+  }
+  function mouth(c, kind) {
+    if (kind === 'soft') return curve(c, 284, 476, 300, 489, 316, 476, 5, '#b4534f');
+    if (kind === 'frown') return curve(c, 282, 489, 300, 474, 318, 489, 5, '#b4534f');
+    if (kind === 'oh') { oval(c, 300, 484, 13, 17, '#8a2f3d'); return oval(c, 300, 491, 8, 8, '#e8858f'); }
+    c.beginPath(); c.moveTo(268, 468); c.lineTo(332, 468); c.quadraticCurveTo(326, 512, 300, 512); c.quadraticCurveTo(274, 512, 268, 468); c.closePath(); c.fillStyle = '#8a2f3d'; c.fill();
+    c.save(); c.clip(); oval(c, 300, 512, 22, 14, '#e8858f'); c.restore();
+    curve(c, 268, 468, 300, 470, 332, 468, 5, LINE);
+  }
+
+  function figure(c, face, wear) {
+    var f = FACES[face], i;
+    c.clearRect(0, 0, W, H); c.lineCap = 'round'; c.lineJoin = 'round';
+    /* hair behind */
+    c.beginPath(); c.moveTo(96, 400); c.bezierCurveTo(70, 150, 230, 70, 300, 72); c.bezierCurveTo(370, 70, 530, 150, 504, 400); c.bezierCurveTo(520, 560, 500, 650, 462, 700); c.lineTo(138, 700); c.bezierCurveTo(100, 650, 80, 560, 96, 400); c.fillStyle = HAIR; c.fill();
+    /* shoulders and clothes */
+    c.beginPath(); c.moveTo(112, H); c.bezierCurveTo(112, 690, 190, 648, 300, 648); c.bezierCurveTo(410, 648, 488, 690, 488, H); c.closePath(); c.fillStyle = wear ? '#f3b3c6' : '#4f7fe0'; c.fill();
+    c.save(); c.clip();
+    if (wear) { for (i = 0; i < 26; i++) oval(c, 130 + (i * 97) % 350, 690 + (i * 53) % 110, 6, 6, '#fbe3ea'); }
+    else { c.fillStyle = '#3d68c4'; c.fillRect(112, 770, 376, 30); }
+    c.restore();
+    c.beginPath(); c.roundRect(266, 556, 68, 116, 26); c.fillStyle = SKIN_SHADE; c.fill();
+    if (wear) {
+      c.beginPath(); c.ellipse(300, 662, 62, 30, 0, 0, Math.PI); c.lineWidth = 12; c.strokeStyle = '#fbe3ea'; c.stroke();
+      for (i = 0; i < 3; i++) oval(c, 300, 716 + i * 30, 6, 6, '#fffdf8');
+    } else {
+      c.beginPath(); c.moveTo(236, 652); c.lineTo(300, 724); c.lineTo(364, 652); c.lineTo(392, 668); c.lineTo(300, 776); c.lineTo(208, 668); c.closePath(); c.fillStyle = '#fffdf8'; c.fill();
+      c.beginPath(); c.moveTo(300, 728); c.lineTo(268, 708); c.lineTo(268, 752); c.closePath(); c.moveTo(300, 728); c.lineTo(332, 708); c.lineTo(332, 752); c.closePath(); c.fillStyle = '#f2b33d'; c.fill();
+      oval(c, 300, 729, 9, 9, '#d9962a');
+    }
+    /* head */
+    oval(c, 300, 372, 172, 190, SKIN);
+    oval(c, 194, 454, 34, 19, 'rgba(255, 132, 146, 0.30)'); oval(c, 406, 454, 34, 19, 'rgba(255, 132, 146, 0.30)');
+    /* fringe */
+    c.beginPath(); c.moveTo(120, 384); c.bezierCurveTo(104, 200, 220, 146, 300, 146); c.bezierCurveTo(380, 146, 496, 200, 480, 384);
+    c.bezierCurveTo(474, 326, 446, 292, 424, 280); c.quadraticCurveTo(404, 320, 372, 324); c.quadraticCurveTo(350, 302, 342, 272); c.quadraticCurveTo(318, 322, 268, 328);
+    c.quadraticCurveTo(250, 302, 246, 274); c.quadraticCurveTo(222, 320, 178, 324); c.quadraticCurveTo(160, 302, 160, 286); c.bezierCurveTo(138, 304, 126, 334, 120, 384); c.fillStyle = HAIR; c.fill();
+    curve(c, 190, 196, 300, 150, 410, 196, 10, HAIR_LIT);
+    /* a hair clip, so the figure is not symmetric */
+    c.save(); c.translate(436, 262); c.rotate(-0.5); c.beginPath(); c.roundRect(-26, -9, 52, 18, 9); c.fillStyle = '#f2b33d'; c.fill(); oval(c, -10, 0, 4, 4, '#fffdf8'); oval(c, 10, 0, 4, 4, '#fffdf8'); c.restore();
+    /* the face: the only thing that differs between the pictures */
+    brow(c, 228, f.brows, -1); brow(c, 372, f.brows, 1);
+    eye(c, 228, f.eyes === 'wink' ? 'arc' : f.eyes); eye(c, 372, f.eyes === 'wink' ? 'open' : f.eyes);
+    mouth(c, f.mouth);
+  }
+
+  function files() {
+    var list = Object.keys(FACES).map(function (k) { return [k, k, false]; }).concat([['pajamas', 'normal', true]]);
+    var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var c = canvas.getContext('2d'), out = [], chain = Promise.resolve();
+    list.forEach(function (it) {
+      chain = chain.then(function () {
+        figure(c, it[1], it[2]);
+        return new Promise(function (ok) { canvas.toBlob(function (b) { out.push(new File([b], 'momo_' + it[0] + '.png', { type: 'image/png' })); ok(); }, 'image/png'); });
+      });
+    });
+    return chain.then(function () { return out; });
+  }
+  root.SplitSample = { files: files, figure: figure, faces: Object.keys(FACES), width: W, height: H };
+})(typeof self !== 'undefined' ? self : this);
+
+/* ---- app.js ---- */
+/* Sprite Splitter — the page. Reads the pictures, runs the core, shows what came out, hands the result to the exporter.
+ * Pictures are decoded in the browser and never sent anywhere; this file makes no network request. */
+(function () {
+  'use strict';
+  var T = SplitText.t, FULL = !!window.SplitExport, BUY = window.SPLIT_BUY_URL || '';
+  var LOCAL = window.SPLIT_LOCAL || null;      /* set when the page is served by "cli.js page": the program on this computer that can draw (serve.js) */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, props, kids) {
+    var e = document.createElement(tag), k;
+    for (k in props || {}) { if (k === 'text') e.textContent = props[k]; else if (k in e && k !== 'list') e[k] = props[k]; else e.setAttribute(k, props[k]); }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+  function icon(name, cls) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + name); s.appendChild(u); s.setAttribute('class', 'icon ' + (cls || '')); s.setAttribute('aria-hidden', 'true'); return s; }
+  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  function fresh() {
+    return { pics: [], base: -1, w: 0, h: 0, opts: { threshold: 0, margin: 0 }, map: [], plan: null, cut: null, model: null, art: [], partNames: [], sel: 0, view: 'rebuilt', lines: true, zoom: true, wear: -1, notes: [],
+      peek: false, exp: { name: 'sprite', named: false, format: 'renpy', by: 'expression', mode: 'if_any', layout: 'crop', patch: '' }, run: 0, bmp: {}, checks: [] };
+  }
+  var S = fresh();
+
+  /* ---------- reading pictures ---------- */
+  var work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
+  function pixels(file) {      /* straight RGBA, colours as stored in the file */
+    return createImageBitmap(file, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(function (b) {
+      work.width = b.width; work.height = b.height; wctx.clearRect(0, 0, b.width, b.height); wctx.drawImage(b, 0, 0); b.close();
+      return wctx.getImageData(0, 0, work.width, work.height);
+    });
+  }
+  function bmp(i) {      /* for drawing on the stage; a few are kept */
+    if (S.bmp[i]) return Promise.resolve(S.bmp[i].b);
+    var run = S.run;
+    return createImageBitmap(S.pics[i].file, { colorSpaceConversion: 'none' }).then(function (b) {
+      if (run !== S.run) return b;
+      var keys = Object.keys(S.bmp);
+      if (keys.length > 5) { var old = keys.filter(function (k) { return +k !== S.base && +k !== S.wear; })[0]; if (old !== undefined) delete S.bmp[old]; }      /* not closed: a draw may still hold it */
+      S.bmp[i] = { b: b };
+      return b;
+    });
+  }
+  /* A cut-out goes into the file format it will be saved in and comes straight back out: the check and the stage then work with what
+   * the zip will really hold. WebP here is lossy (quality 0.92, alpha kept exact); a browser that cannot write it gives PNG instead. */
+  var LOSSY = 24;      /* how far a lossy patch may be off before the check complains: the level of ordinary lossy-file noise */
+  function encode(rgba, w, h) {
+    var cv = el('canvas', { width: w, height: h }), ctx = cv.getContext('2d', { willReadFrequently: true }), type = S.exp.patch === 'webp' ? 'image/webp' : 'image/png';
+    ctx.putImageData(new ImageData(rgba, w, h), 0, 0);
+    return new Promise(function (ok) { cv.toBlob(ok, type, 0.92); }).then(function (blob) {
+      if (!blob) throw new Error('This browser could not write the patch pictures.');
+      if (blob.type !== type) { S.exp.patch = 'png'; S.noWebp = true; }
+      return createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(function (b) {
+        ctx.globalCompositeOperation = 'copy'; ctx.drawImage(b, 0, 0); b.close();
+        return { rgba: ctx.getImageData(0, 0, w, h).data, file: { canvas: cv, blob: blob, bytes: blob.size } };
+      });
+    });
+  }
+  function ext(file) { var m = /\.([a-z0-9]+)$/i.exec(file.name), e = m ? m[1].toLowerCase() : ''; return /^(png|webp|jpg|jpeg)$/.test(e) ? e : file.type === 'image/webp' ? 'webp' : file.type === 'image/jpeg' ? 'jpg' : 'png'; }
+
+  function guessBase() { return SplitEmit.baseOf(S.pics.map(function (p) { return p.file.name; })); }
+  function names() {
+    var l = SplitEmit.labels(S.pics.map(function (p) { return p.file.name; }));
+    S.pics.forEach(function (p, i) { if (!p.named) p.label = l.labels[i] || (i === S.base ? 'normal' : 'pose' + (i + 1)); });
+    if (!S.exp.named) S.exp.name = l.tag;
+  }
+  /* made: { base: the file name of the picture the others were drawn from } when the pictures come back from the drawing */
+  function add(list, sample, made) {
+    var got = [].filter.call(list, function (f) { return /^image\/(png|webp|jpeg)$/.test(f.type) || /\.(png|webp|jpe?g)$/i.test(f.name); });
+    $('err').textContent = '';
+    if (!got.length) { $('err').textContent = T('err.none'); return; }
+    if (ONE && ONE.busy) return;      /* a picture is being drawn: it is finished first */
+    /* one picture is waiting and one more comes: the same size makes the two a set, another size is another picture */
+    if (ONE && !sample && got.length === 1) { var o = ONE; return createImageBitmap(got[0]).then(function (b) { var same = b.width === o.w && b.height === o.h; b.close(); return same; }, function () { return true; }).then(function (same) { if (ONE === o && !same) wipe(); take(got, sample, made); }); }
+    take(got, sample, made);
+  }
+  function take(got, sample, made) {
+    if (sample ? S.pics.length : S.sample) wipe();      /* one's own pictures take the place of the sample, and the sample starts clean: the two are never mixed */
+    S.sample = !!sample;
+    got.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    if (made && made.base) got.sort(function (a, b) { return (b.name === made.base) - (a.name === made.base); });      /* the picture one started from stays on top */
+    got.forEach(function (f) { if (!S.pics.some(function (p) { return p.file.name === f.name && p.file.size === f.size; })) S.pics.push({ file: f, label: '', named: false, role: null, scan: null, note: null, w: 0, h: 0, thumb: null }); });
+    if (S.pics.length < 2) { $('work').hidden = true; $('start').hidden = false; oneUp(S.pics[0].file); return; }      /* one picture: it has to be drawn into a set first */
+    oneDown();
+    if (S.base < 0) {
+      var named = -1; if (made && made.base) S.pics.forEach(function (p, k) { if (p.file.name === made.base) named = k; });
+      S.base = named >= 0 ? named : guessBase(); S.sel = S.base === 0 ? 1 : 0;
+    }
+    if (!S.exp.patch) S.exp.patch = ext(S.pics[S.base].file) === 'png' ? 'png' : 'webp';      /* lossless pictures get exact patches; lossy ones get small ones */
+    names();
+    $('start').hidden = true; $('work').hidden = false;
+    analyse();
+  }
+  function wipe() { Object.keys(S.bmp).forEach(function (k) { S.bmp[k].b.close(); }); var run = S.run + 1; S = fresh(); S.run = run; }
+  function reset() { wipe(); oneDown(); $('work').hidden = true; $('start').hidden = false; busy(''); $('err').textContent = ''; $('pick').focus(); }
+
+  /* ---------- one picture ----------
+   * A set has to exist before it can be split, and making one from a single picture means redrawing the face with an image
+   * model: this page cannot, a program on the computer can. So one picture alone opens a small sheet in place of the invitation.
+   * Served by "cli.js page" (LOCAL), the sheet asks for two words about the character (the program looks at the picture and
+   * fills them in, when its tagger is on the computer or may be fetched), hands the picture to that program,
+   * shows how far it is, and takes the pictures that come back as the set. Opened as a plain file, it says how to get there;
+   * the demo says that this is what the full version does. */
+  var ONE = null, LAST = null, clock = 0;
+  function oneUp(file) {
+    var key = file.name + ':' + file.size;
+    if (ONE && ONE.key === key) return renderOne();
+    var again = !!(LAST && LAST.key === key), o = ONE = { file: file, key: key, w: 0, h: 0, busy: false, bad: null, line: '', share: 0, t0: 0, thumb: el('canvas', { width: 4, height: 4 }),
+      look: again ? LAST.look : '', eyes: again ? LAST.eyes : '', again: again, auto: '', mb: 0, got: 0, total: 0, typed: { look: false, eyes: false }, looking: null };      /* the same picture a second time: the words are still there, and it is drawn differently */
+    createImageBitmap(file).then(function (b) {
+      if (ONE !== o) return b.close();
+      var side = Math.min(b.width, b.height);
+      o.w = b.width; o.h = b.height; o.thumb.width = o.thumb.height = 168;
+      o.thumb.getContext('2d').drawImage(b, (b.width - side) / 2, b.height > b.width ? 0 : (b.height - side) / 2, side, side, 0, 0, 168, 168); b.close();      /* a tall picture is cut from the top, where the face is */
+      if (o.sizeEl) o.sizeEl.textContent = o.w + ' × ' + o.h;
+    }, function () { if (ONE === o) { reset(); $('err').textContent = T('one.err.unreadable'); } });
+    renderOne();
+    if (!again) lookAt();
+  }
+  /* The two fields fill themselves: the program looks at the picture (POST /look) and answers with the words. What a person
+   * has typed is never replaced. Without the models on the computer the line under the fields offers the download instead. */
+  function lookAt(download) {
+    var o = ONE, got = null; if (!o || o.busy || o.looking || !LOCAL || (LOCAL.lacks && LOCAL.lacks.length)) return;
+    o.auto = download ? 'fetching' : 'looking'; o.got = 0; o.total = 0; hintOne();
+    o.looking = fetch('/look', { method: 'POST', headers: { 'X-Token': LOCAL.token, 'X-Options': encodeURIComponent(JSON.stringify({ name: o.file.name, download: !!download })), 'Content-Type': 'application/octet-stream' }, body: o.file }).then(function (res) {
+      if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+      return lines(res.body, function (j) {
+        if (j.error || j.done || j.needs) got = j;
+        else if (j.step === 'download') { o.got = j.got; o.total = j.total; if (ONE === o) hintOne(); }
+      });
+    }).then(function () {
+      if (!got) throw new Error('no answer');
+      if (got.error) { o.auto = got.error.code === 'busy' ? '' : 'failed'; return; }
+      if (got.needs) { o.auto = 'need'; o.mb = got.needs.mb; return; }
+      var any = false;
+      if (!o.typed.look && got.look) { o.look = got.look; any = true; }
+      if (!o.typed.eyes && got.eyes) { o.eyes = got.eyes; any = true; }
+      o.auto = any ? 'filled' : '';
+      if (ONE === o && o.lookEl) { o.lookEl.value = o.look; o.eyesEl.value = o.eyes; }
+    }).catch(function (e) { if (window.console) console.error(e); o.auto = 'failed'; }).then(function () { o.looking = null; if (ONE === o) hintOne(); });
+  }
+  function hintOne() {      /* the line under the two fields: what is going on with them */
+    var o = ONE, p = o && o.hintEl, a = o && o.auto, mb = function (n) { return Math.round(n / 1048576); }; if (!p) return;
+    p.textContent = '';
+    if (a === 'need' && !o.busy) {
+      var b = el('button', { type: 'button', className: 'btn small', id: 'one-auto', text: T('one.auto.dl') });
+      b.addEventListener('click', function () { lookAt(true); });
+      p.appendChild(el('span', { text: T('one.auto.need', { mb: o.mb }) })); p.appendChild(b);
+    } else p.textContent = a === 'looking' ? T('one.auto.look') : a === 'fetching' ? T('one.auto.fetch', { got: mb(o.got), total: o.total ? mb(o.total) : o.mb }) : a === 'filled' ? T('one.auto.filled') : a === 'failed' ? T('one.auto.failed') : T('one.tags');
+    p.classList.toggle('is-live', a === 'looking' || a === 'fetching'); p.classList.toggle('is-done', a === 'filled');
+    if (o.goEl) o.goEl.disabled = a === 'fetching';      /* the program does one thing at a time */
+  }
+  function oneDown() { ONE = null; clearInterval(clock); clock = 0; $('one').hidden = true; $('one').textContent = ''; $('drop').classList.remove('has-one'); }
+  function sayIt(text) {      /* a line to say or to type, with a button that copies it */
+    var code = el('code', { text: text }), b = el('button', { type: 'button', className: 'btn small', text: T('one.copy') });
+    function done() { b.textContent = T('one.copied'); setTimeout(function () { b.textContent = T('one.copy'); }, 1600); }
+    function pick() { var r = document.createRange(), s = getSelection(); r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r); try { if (document.execCommand('copy')) done(); } catch (e) { /* it is selected: Ctrl+C does the rest */ } }
+    b.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, pick); else pick(); });
+    return el('div', { className: 'say' }, [code, b]);
+  }
+  function renderOne() {
+    var o = ONE, box = $('one'); if (!o) return;
+    box.textContent = ''; box.hidden = false; $('drop').classList.add('has-one');
+    var x = el('button', { type: 'button', className: 'btn small quiet', text: T('one.x'), hidden: o.busy });      /* not while it is being drawn */
+    x.addEventListener('click', reset);
+    o.sizeEl = el('span', { className: 'dim', text: o.w ? o.w + ' × ' + o.h : '' });
+    box.appendChild(el('div', { className: 'one-pic' }, [o.thumb, el('div', {}, [el('b', { text: o.file.name, title: o.file.name }), o.sizeEl]), x]));
+    if (!LOCAL && FULL) {
+      box.appendChild(el('p', { className: 'one-lead', text: T('one.file.h') })); box.appendChild(el('p', { text: T('one.file.p') }));
+      box.appendChild(el('ol', { className: 'one-steps' }, [el('li', {}, [el('span', { text: T('one.file.a') }), sayIt(T('one.file.a.say', { name: o.file.name }))]), el('li', {}, [el('span', { text: T('one.file.b') }), sayIt('node tool/cli.js page')])]));
+      return;
+    }
+    if (!LOCAL) {
+      var sample = el('button', { type: 'button', className: 'btn', text: T('drop.sample') });
+      sample.addEventListener('click', function () { $('sample').click(); });
+      box.appendChild(el('p', { className: 'one-lead', text: T('one.demo.h') })); box.appendChild(el('p', { text: T('one.demo.p') }));
+      box.appendChild(el('div', { className: 'one-go' }, [BUY ? el('a', { className: 'btn primary', href: BUY, target: '_blank', rel: 'noopener', text: T('exp.buy') }) : null, sample]));
+      return;
+    }
+    if (LOCAL.lacks && LOCAL.lacks.length) { box.appendChild(el('p', { text: T('one.lacks') })); box.appendChild(sayIt('node tool/cli.js page --model <file.safetensors> --python <python>')); return; }
+    var look = el('input', { type: 'text', id: 'one-look', name: 'one-look', value: o.look, placeholder: '1girl, solo, long brown hair, witch hat', spellcheck: false, autocomplete: 'off', disabled: o.busy });
+    var eyes = el('input', { type: 'text', id: 'one-eyes', name: 'one-eyes', value: o.eyes, placeholder: 'purple eyes', spellcheck: false, autocomplete: 'off', disabled: o.busy });
+    look.addEventListener('input', function () { o.look = look.value; o.typed.look = true; }); eyes.addEventListener('input', function () { o.eyes = eyes.value; o.typed.eyes = true; });
+    o.lookEl = look; o.eyesEl = eyes; o.hintEl = el('p', { className: 'hint', id: 'one-hint', role: 'status' }); o.goEl = null;
+    [look, eyes].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') draw(); }); });
+    box.appendChild(el('div', { className: 'one-form' }, [el('label', { htmlFor: 'one-look', text: T('one.look') }), look, el('label', { htmlFor: 'one-eyes', text: T('one.eyes') }), eyes, o.hintEl]));
+    hintOne();
+    if (o.busy) {
+      o.lineEl = el('span', { text: o.line }); o.timeEl = el('span', { className: 'dim' }); o.fillEl = el('span'); o.fillEl.style.width = Math.round(o.share * 100) + '%';
+      box.appendChild(el('div', { className: 'one-run', role: 'status' }, [el('div', {}, [o.lineEl, document.createTextNode('  '), o.timeEl]), el('span', { className: 'busy-track', 'aria-hidden': 'true' }, [o.fillEl]), el('span', { className: 'dim', text: T('one.time') })]));
+      return;
+    }
+    if (o.bad) {
+      var dl = null;
+      if (o.bad.code === 'needs_model') { dl = el('button', { type: 'button', className: 'btn primary', text: T('one.dl') }); dl.addEventListener('click', function () { draw(true); }); }
+      box.appendChild(el('div', { className: 'one-bad', role: 'alert' }, [el('b', { text: o.bad.text }), o.bad.more ? el('span', { className: 'dim', text: o.bad.more }) : null, dl]));
+      if (dl) return;      /* the one thing to press is the download */
+    }
+    var go = el('button', { type: 'button', className: 'btn primary', id: 'one-go', text: o.again ? T('one.again') : T('one.go', { n: LOCAL.n }) });
+    go.addEventListener('click', function () { draw(); });
+    o.goEl = go; hintOne();
+    box.appendChild(el('div', { className: 'one-go' }, [go, el('span', { className: 'dim', text: T('one.time') })]));
+  }
+  function lines(stream, each) {      /* the answer of the drawing arrives as lines of JSON, one per step */
+    var rd = stream.getReader(), dec = new TextDecoder(), buf = '';
+    function pump() {
+      return rd.read().then(function (r) {
+        buf += dec.decode(r.value || new Uint8Array(0), { stream: !r.done });
+        for (var at = buf.indexOf('\n'); at >= 0; at = buf.indexOf('\n')) {
+          var line = buf.slice(0, at).trim(), j = null; buf = buf.slice(at + 1);
+          if (!line) continue;
+          try { j = JSON.parse(line); } catch (e) { continue; }
+          each(j);
+        }
+        if (!r.done) return pump();
+      });
+    }
+    return pump();
+  }
+  function draw(download) {
+    var o = ONE; if (!o || o.busy || !LOCAL || o.auto === 'fetching') return;
+    o.busy = true; o.bad = null; o.line = T('one.s.send'); o.share = 0; o.t0 = Date.now(); renderOne();
+    clearInterval(clock);
+    clock = setInterval(function () { if (ONE !== o || !o.busy) return clearInterval(clock); var s = Math.floor((Date.now() - o.t0) / 1000); if (o.timeEl) o.timeEl.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }, 1000);
+    function tell(line, share) { o.line = line; if (share !== undefined) o.share = share; if (ONE === o && o.lineEl) { o.lineEl.textContent = line; o.fillEl.style.width = Math.round(o.share * 100) + '%'; } }
+    function fail(bad) { if (ONE !== o) return; o.busy = false; o.bad = bad; renderOne(); }
+    var got = null, slow = '';
+    (o.looking || Promise.resolve()).then(function () {      /* the picture is still being looked at: the words come first */
+      var opts = { name: o.file.name, look: o.look, eyes: o.eyes, again: o.again, download: !!download };
+      return fetch('/make', { method: 'POST', headers: { 'X-Token': LOCAL.token, 'X-Options': encodeURIComponent(JSON.stringify(opts)), 'Content-Type': 'application/octet-stream' }, body: o.file });
+    }).then(function (res) {
+      if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+      return lines(res.body, function (j) {
+        if (j.error || j.done) got = j;
+        else if (j.step === 'download') tell(T('one.s.download'));
+        else if (j.step === 'found') tell(j.n ? T('one.s.load') : T('one.s.kept'), j.n ? 0.03 : 0.9);
+        else if (j.step === 'loaded') { slow = j.cuda ? '' : ' · ' + T('one.s.slow'); tell(T('one.s.draw', { i: 1, n: LOCAL.n }) + slow, 0.08); }
+        else if (j.step === 'drawn') tell(T('one.s.draw', { i: Math.min(j.i + 1, j.n), n: j.n }) + slow, 0.08 + 0.86 * j.i / j.n);
+      });
+    }).then(function () {
+      if (!got) throw new Error('no answer');
+      if (got.error) {
+        var code = got.error.code, mine = SplitText.has('en', 'one.err.' + code);      /* what a person meets first is said in the page's language; the way out comes as the program says it */
+        return fail({ code: code, text: mine ? T('one.err.' + code) : got.error.message, more: /^(busy|needs_model|unreadable)$/.test(code) ? '' : (mine ? got.error.message + ' ' : '') + (got.error.fix || '') });
+      }
+      tell(T('one.s.fetch'), 0.96);
+      return Promise.all(got.pictures.map(function (p) {
+        return fetch(p.url, { headers: { 'X-Token': LOCAL.token } }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(function (b) { return new File([b], p.name, { type: 'image/png' }); });
+      })).then(function (files) {
+        if (ONE !== o) return;
+        LAST = { key: o.key, look: o.look, eyes: o.eyes };
+        oneDown(); wipe();
+        S.opts.threshold = 2; S.exp.patch = 'png'; S.notes = got.notes || [];      /* what was drawn differs from the picture only where it was redrawn: the smallest tolerance and exact patches, as "make" does */
+        add(files, false, { base: got.pictures[0].name });
+      });
+    }).catch(function (e) { if (window.console) console.error(e); fail({ code: 'net', text: T('one.err.net'), more: String(e && e.message || e) }); });
+  }
+
+  /* ---------- the work: scan every picture, plan the parts, cut the patches ---------- */
+  function oops(run) {      /* whatever goes wrong while working is said under the picture; the page stays usable */
+    return function (e) { if (run !== S.run) return; busy(''); $('cap').className = 'cap bad'; $('cap').textContent = String(e && e.message || e); if (window.console) console.error(e); };
+  }
+  function busy(text, share) { $('busy-text').textContent = text; $('busy').classList.toggle('on', !!text); $('busy-fill').style.width = Math.round((share || 0) * 100) + '%'; }
+
+  function analyse() {
+    var run = ++S.run, base = S.pics[S.base], n = S.pics.length, done = 1;
+    Object.keys(S.bmp).forEach(function (k) { S.bmp[k].b.close(); }); S.bmp = {};
+    S.plan = S.cut = S.model = null; S.wear = -1;
+    busy(T('busy.read', { i: 1, n: n }), 1 / n); renderList();
+    return pixels(base.file).then(function (bd) {
+      if (run !== S.run) return;
+      S.w = base.w = bd.width; S.h = base.h = bd.height; base.note = null; base.scan = null; base.role = null;
+      var bpx = bd.data, chain = Promise.resolve();
+      S.pics.forEach(function (p, k) {
+        if (k === S.base) return;
+        chain = chain.then(function () {
+          if (run !== S.run) return;
+          return pixels(p.file).then(function (d) {
+            if (run !== S.run) return;
+            p.w = d.width; p.h = d.height;
+            if (d.width !== S.w || d.height !== S.h) { p.note = 'size'; p.scan = null; return; }
+            p.note = null; p.scan = SplitCore.scan(bpx, d.data, S.w, S.h, { threshold: S.opts.threshold || undefined });
+          }, function () { p.note = 'decode'; p.scan = null; }).then(function () { if (run === S.run) busy(T('busy.read', { i: ++done, n: n }), done / n); return tick(); });
+        });
+      });
+      return chain.then(function () { if (run === S.run) return replan(run); });
+    }, function () {      /* the base itself cannot be read: move on to the next picture that might */
+      if (run !== S.run) return;
+      base.note = 'decode';
+      var next = -1; S.pics.forEach(function (p, k) { if (next < 0 && p.note !== 'decode') next = k; });
+      if (next < 0) { busy(''); render(); return; }
+      S.base = next; return analyse();
+    });
+  }
+
+  function replan(run) {
+    if (!run) run = ++S.run;
+    busy(T('busy.cut'), 1);
+    S.map = []; S.pics.forEach(function (p, i) { if (i !== S.base && p.scan) S.map.push(i); });
+    var plan = SplitCore.plan({ w: S.w, h: S.h, items: S.map.map(function (i) { return S.pics[i].scan; }), roles: S.map.map(function (i) { return S.pics[i].role || undefined; }),
+      margin: S.opts.margin || undefined, threshold: S.opts.threshold || undefined });
+    return SplitCore.patches(plan, function (j) { return pixels(S.pics[j < 0 ? S.base : S.map[j]].file).then(function (d) { return d.data; }); },
+      { encode: encode, tolerance: S.exp.patch === 'webp' ? LOSSY : 0 }).then(function (cut) {      /* the same rule as tolerance() below, before S.plan is set */
+      if (run !== S.run) return;
+      S.art = cut.parts.map(function (list) { return list.map(function (c) { return c.file; }); });
+      return Promise.resolve().then(function () {
+        if (S.partNames.length !== plan.parts.length) S.partNames = plan.parts.map(function (p, i) { return plan.parts.length === 1 ? T('parts.face') : plan.parts.length === 2 ? T(i ? 'parts.mouth' : 'parts.eyes') : T('parts.n', { n: i + 1 }); });
+        S.plan = plan; S.cut = cut;
+        if (S.wear >= 0 && roleOf(S.wear) !== 'outfit') S.wear = -1;
+        remodel(); busy(''); render(); thumbs(run); whole();
+      });
+    }).catch(oops(run));
+  }
+  function item(i) { var k = S.map.indexOf(i); return k < 0 || !S.plan ? null : S.plan.items[k]; }
+  function roleOf(i) { if (i === S.base) return 'base'; var it = item(i); return it ? it.role : 'skip'; }
+  function wholePatches() { return S.exp.format === 'renpy' && S.exp.layout === 'full'; }      /* full-size patch pictures are always PNG */
+  function whole() {      /* the full-size copies, made the first time they are wanted, so the size shown is the size saved */
+    var run = S.run, chain = Promise.resolve(), any = false;
+    if (!S.plan || !wholePatches()) return Promise.resolve();
+    S.art.forEach(function (list, pi) {
+      list.forEach(function (a) {
+        if (a.whole) return;
+        any = true;
+        chain = chain.then(function () {
+          var part = S.plan.parts[pi], cv = el('canvas', { width: S.w, height: S.h });
+          cv.getContext('2d').drawImage(a.canvas, part.x, part.y);
+          return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+        }).then(function (b) { if (run === S.run) a.whole = b; });
+      });
+    });
+    if (!any) return Promise.resolve();
+    busy(T('busy.cut'), 1);
+    return chain.then(function () { if (run === S.run) { busy(''); renderSide(); } });
+  }
+  function remodel() {
+    if (!S.plan) { S.model = null; return; }
+    S.model = SplitEmit.model({ name: S.exp.name, w: S.w, h: S.h, base: { label: S.pics[S.base].label, ext: ext(S.pics[S.base].file) },
+      pics: S.map.map(function (i, k) { return { label: S.pics[i].label, role: S.plan.items[k].role, ext: ext(S.pics[i].file) }; }),
+      parts: S.plan.parts.map(function (p, i) { return { name: S.partNames[i], x: p.x, y: p.y, w: p.w, h: p.h }; }), use: S.cut.use, cuts: S.cut.parts,
+      patchExt: wholePatches() ? 'png' : S.exp.patch });
+    S.checks = checks();
+  }
+
+  /* What is worth telling: what does not fit first, the all-clear last. */
+  function checks() {
+    var out = [], worst = 0, good = 0, exprs = 0, noisy = 0, most = 0, groups = {};
+    S.pics.forEach(function (p, i) {
+      p.level = 'ok';
+      function say(level, key, vars) {
+        vars = vars || {}; vars.name = p.label;
+        var c = { level: level, text: T(key, vars), pic: i, key: key, names: [p.label] }, g = groups[key];
+        if (level === 'bad' || (level === 'warn' && p.level !== 'bad')) p.level = level;
+        if (g && level !== 'bad') { g.names.push(p.label); g.text = T(key + '.n', { names: g.names.join(', ') }); }      /* the same remark about several pictures is one line */
+        else { out.push(c); groups[key] = c; }
+      }
+      if (p.note === 'decode') return say('warn', 'chk.decode');
+      if (p.note === 'size') return say('warn', 'chk.size', { w: p.w, h: p.h, bw: S.w, bh: S.h });
+      var it = item(i), k = S.map.indexOf(i);
+      if (!it) return;
+      if (it.guess === 'far' && it.role === 'skip') say('warn', 'chk.far', { p: Math.round(it.share * 100) });
+      if (it.role === 'outfit' && it.clash) say('bad', 'chk.clash', { n: it.clash });
+      if (it.role === 'expr') {
+        exprs++;
+        var c = S.cut.check[k];
+        if (c.bad) say('bad', 'chk.erase', { n: c.bad }); else { good++; if (c.worst > worst) worst = c.worst; }
+        if (!it.changed) say('info', 'chk.same');
+        else if (it.strays > Math.max(S.w * S.h * 0.0005, it.changed * 0.1)) { noisy++; if (it.strays > most) most = it.strays; }
+      }
+    });
+    if (noisy) out.push({ level: 'info', text: T('chk.strays', { n: noisy, max: most }) });      /* a lot of loose pixels next to little real change: worth a look */
+    if (S.plan.parts.length > 6) out.push({ level: 'info', text: T('chk.many', { n: S.plan.parts.length }) });
+    S.notes.forEach(function (n) { out.push({ level: 'info', text: n }); });      /* what the drawing had to say, in its own words */
+    if (exprs && good === exprs) out.push({ level: 'ok', text: T(S.exp.patch === 'webp' ? 'chk.ok.lossy' : 'chk.ok', { n: good, d: worst }) });
+    var rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+    return out.sort(function (a, b) { return rank[a.level] - rank[b.level]; });
+  }
+
+  /* ---------- drawing ---------- */
+  function focus() {      /* the area around everything that changes */
+    var P = S.plan && S.plan.parts, x0 = S.w, y0 = S.h, x1 = 0, y1 = 0;
+    if (!P || !P.length) return { x: 0, y: 0, w: S.w, h: S.h };
+    P.forEach(function (p) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + p.w); y1 = Math.max(y1, p.y + p.h); });
+    var side = Math.min(Math.max(S.w, S.h), Math.round(Math.max(x1 - x0, y1 - y0) * 1.7)), w = Math.min(S.w, side), h = Math.min(S.h, side);
+    var x = Math.max(0, Math.min(S.w - w, Math.round((x0 + x1 - w) / 2))), y = Math.max(0, Math.min(S.h - h, Math.round((y0 + y1 - h) / 2)));
+    return { x: x, y: y, w: w, h: h };
+  }
+  function compose(ctx, i, r, plain) {      /* body (or the chosen clothes, unless plain) + the patches of picture i */
+    var role = roleOf(i), k = S.map.indexOf(i), body = role === 'outfit' ? i : S.wear >= 0 && !plain ? S.wear : S.base;
+    if (role === 'skip') return bmp(i).then(function (b) { ctx.drawImage(b, -r.x, -r.y); });
+    return bmp(body).then(function (b) {
+      ctx.drawImage(b, -r.x, -r.y);
+      if (role === 'expr') S.cut.use[k].forEach(function (u, pi) { if (u >= 0) ctx.drawImage(S.art[pi][u].canvas, S.plan.parts[pi].x - r.x, S.plan.parts[pi].y - r.y); });
+    });
+  }
+  function tolerance() { return Math.max(S.plan.threshold, S.exp.patch === 'webp' ? LOSSY : 0); }
+  function used(k) { return S.cut.use[k].filter(function (u) { return u >= 0; }).length; }
+  var drawn = 0;
+  function renderStage() {
+    var cv = $('canvas'), i = S.sel, p = S.pics[i], seq = ++drawn;
+    if (!p || !S.plan) return;
+    var side = document.createElement('canvas'), sctx = side.getContext('2d', { willReadFrequently: true });      /* its own sheet, so a slower earlier draw cannot land on it */
+    var r = S.zoom ? focus() : { x: 0, y: 0, w: S.w, h: S.h }, view = S.peek ? 'original' : S.view, usable = p.w === S.w && p.h === S.h && p.note !== 'decode';
+    if (!usable) { r = { x: 0, y: 0, w: p.w || S.w, h: p.h || S.h }; view = 'original'; }
+    side.width = r.w; side.height = r.h; sctx.clearRect(0, 0, r.w, r.h);
+    var job;
+    if (p.note === 'decode') job = Promise.resolve();
+    else if (view === 'original') job = bmp(i).then(function (b) { sctx.drawImage(b, -r.x, -r.y); });
+    else if (view === 'rebuilt') job = compose(sctx, i, r);
+    else job = compose(sctx, i, r, true).then(function () {      /* always on the base clothes: that is the picture there is an original of */
+      var a = sctx.getImageData(0, 0, r.w, r.h);
+      sctx.clearRect(0, 0, r.w, r.h);
+      return bmp(i).then(function (b) {
+        sctx.drawImage(b, -r.x, -r.y);
+        /* within the tolerance: a dim blue-grey (two lossy files never agree to the last bit); beyond it: bright, the further the redder */
+        var o = sctx.getImageData(0, 0, r.w, r.h), A = a.data, O = o.data, tol = tolerance(), q, d, e, v;
+        for (q = 0; q < A.length; q += 4) {
+          d = Math.max(Math.abs(A[q] * A[q + 3] - O[q] * O[q + 3]), Math.abs(A[q + 1] * A[q + 3] - O[q + 1] * O[q + 3]), Math.abs(A[q + 2] * A[q + 3] - O[q + 2] * O[q + 3])) / 255;
+          e = Math.max(d, Math.abs(A[q + 3] - O[q + 3]));
+          if (e <= tol) { v = e ? 26 + e / tol * 70 : 0; O[q] = v * 0.62; O[q + 1] = v * 0.8; O[q + 2] = v; }
+          else { O[q] = 255; O[q + 1] = Math.max(60, 215 - (e - tol) * 3); O[q + 2] = 50; }
+          O[q + 3] = 255;
+        }
+        sctx.putImageData(o, 0, 0);
+      });
+    });
+    job.then(function () {
+      if (seq !== drawn) return;
+      cv.width = r.w; cv.height = r.h; cv.getContext('2d').drawImage(side, 0, 0);
+      $('frame').style.aspectRatio = r.w + ' / ' + r.h; $('frame').style.setProperty('--ratio', r.w / r.h);
+      $('frame').classList.toggle('dark', view === 'diff');
+      var box = $('cuts'); box.textContent = '';
+      if (S.lines && usable && view !== 'diff') S.plan.parts.forEach(function (part, pi) {
+        var x0 = Math.max(part.x, r.x), y0 = Math.max(part.y, r.y), x1 = Math.min(part.x + part.w, r.x + r.w), y1 = Math.min(part.y + part.h, r.y + r.h);
+        if (x1 <= x0 || y1 <= y0) return;
+        var d = el('div', { className: 'cut' }, [el('span', { text: S.model.parts[pi].name })]);
+        d.style.left = (x0 - r.x) / r.w * 100 + '%'; d.style.top = (y0 - r.y) / r.h * 100 + '%'; d.style.width = (x1 - x0) / r.w * 100 + '%'; d.style.height = (y1 - y0) / r.h * 100 + '%';
+        box.appendChild(d);
+      });
+    });
+    /* the line under the picture */
+    var role = roleOf(i), it = item(i), k = S.map.indexOf(i), cap = $('cap'), c = it && it.role === 'expr' ? S.cut.check[k] : null;
+    cap.className = 'cap' + (c && c.bad ? ' bad' : '');
+    cap.textContent = S.view === 'diff' && usable ? T('cap.diff') : role === 'base' ? T('cap.base') : role === 'outfit' ? T('cap.outfit') : role === 'skip' ? T('cap.skip')
+      : c.bad ? T('cap.bad', { n: c.bad }) : !it.changed ? T('cap.same') : T('cap.expr', { n: used(k), patches: SplitText.count(used(k), 'patch'), d: c.worst });
+    if (S.view === 'rebuilt' && role === 'expr' && !c.bad) cap.appendChild(el('span', { className: 'hold', text: T('view.hold') }));
+  }
+
+  function thumbs(run) {      /* small pictures of the face for the list, one after the other */
+    var r = focus(), chain = Promise.resolve();
+    S.pics.forEach(function (p, i) {
+      chain = chain.then(function () {
+        if (run !== S.run || p.note === 'decode') return;
+        var whole = p.w !== S.w || p.h !== S.h, a = whole ? { x: 0, y: 0, w: p.w, h: p.h } : r, s = 112 / Math.max(a.w, a.h);
+        return createImageBitmap(p.file, a.x, a.y, a.w, a.h, { resizeWidth: Math.max(1, Math.round(a.w * s)), resizeHeight: Math.max(1, Math.round(a.h * s)), resizeQuality: 'medium' }).then(function (b) {
+          if (run !== S.run || !p.thumb) return b.close();
+          p.thumb.width = b.width; p.thumb.height = b.height; p.thumb.getContext('2d').drawImage(b, 0, 0); b.close(); p.thumb.classList.add('ready');
+        }, function () { /* a picture that will not decode keeps its empty square; the check list says why */ });
+      });
+    });
+  }
+
+  /* ---------- the three panes ---------- */
+  function renderStatic() {
+    document.documentElement.lang = SplitText.lang === 'zh' ? 'zh-Hant' : 'en';
+    document.title = T('title');
+    [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = T(e.getAttribute('data-t')); });
+    $('lang').textContent = T('other'); $('lang').lang = SplitText.lang === 'zh' ? 'en' : 'zh-Hant';
+    $('edition').hidden = FULL;
+    if (LOCAL) { $('drop-h').textContent = T('drop.h.local'); $('drop-p').textContent = T('drop.p.local', { n: LOCAL.n }); $('how-1').textContent = T('how.1.local'); $('how-1p').textContent = T('how.1p.local'); }      /* with the drawing behind it, one picture is the first thing to ask for */
+    else if (!FULL) $('drop-one').textContent = T('drop.one.demo');
+    $('drop-one').hidden = !!LOCAL;
+    if (ONE) renderOne();
+  }
+  function renderList() {
+    var ul = $('pics'); ul.textContent = ''; $('count').textContent = S.pics.length;
+    S.pics.forEach(function (p, i) {
+      var role = S.plan ? roleOf(i) : i === S.base ? 'base' : 'expr', broken = !!p.note;
+      if (!p.thumb) p.thumb = el('canvas', { className: 'thumb', width: 4, height: 4 });
+      var name = el('input', { type: 'text', name: 'pic-name-' + i, className: 'pic-name', value: p.label, spellcheck: false, autocomplete: 'off', 'aria-label': T('list.name', { name: p.file.name }), title: p.file.name });
+      name.addEventListener('change', function () { p.label = SplitEmit.ident(name.value, p.label); p.named = true; remodel(); render(); });      /* shown the way it will be written out */
+      var sel = el('select', { name: 'pic-role-' + i, className: 'pic-role', 'aria-label': T('role.of', { name: p.label }), disabled: broken });
+      ['base', 'expr', 'outfit', 'skip'].forEach(function (r) { sel.appendChild(el('option', { value: r, text: T('role.' + r), selected: r === role })); });
+      sel.addEventListener('change', function () {
+        if (sel.value === 'base') { S.pics[S.base].role = null; p.role = null; S.base = i; S.partNames = []; analyse(); }
+        else if (i === S.base) { sel.value = 'base'; }      /* a base stays the base until another picture takes over */
+        else { p.role = sel.value; replan(); }
+      });
+      var level = S.plan ? p.level : 'ok', badge = level === 'ok' ? null : icon(level, 'lv-' + level);
+      var rm = el('button', { type: 'button', className: 'pic-x', 'aria-label': T('list.remove', { name: p.label }), title: T('list.remove', { name: p.label }) }, [icon('x')]);
+      rm.addEventListener('click', function (e) { e.stopPropagation(); remove(i); });
+      var show = el('button', { type: 'button', className: 'pic-show', 'aria-label': p.label, 'aria-pressed': String(i === S.sel) }, [p.thumb]);
+      show.addEventListener('click', function () { select(i); });
+      /* a picture that is left out says why, right where it is */
+      var it = S.plan ? item(i) : null, why = p.note === 'size' ? T('why.size', { w: p.w, h: p.h }) : p.note === 'decode' ? T('why.decode') : it && it.role === 'skip' && it.guess === 'far' && !p.role ? T('why.far', { p: Math.round(it.share * 100) }) : '';
+      var li = el('li', { className: 'pic' + (i === S.sel ? ' on' : '') + (role === 'skip' ? ' off' : '') }, [show, el('div', { className: 'pic-mid' }, [name, el('div', { className: 'pic-sub' }, [sel, badge]), why ? el('div', { className: 'pic-why', text: why }) : null]), rm]);
+      ul.appendChild(li);
+    });
+  }
+  function select(i) { S.sel = i; [].forEach.call($('pics').children, function (li, k) { li.classList.toggle('on', k === i); li.querySelector('.pic-show').setAttribute('aria-pressed', String(k === i)); }); renderStage(); }
+  function remove(i) {
+    S.pics.splice(i, 1);
+    if (S.pics.length < 2) return reset();
+    if (i === S.base) { S.base = 0; S.partNames = []; } else if (i < S.base) S.base--;
+    S.sel = Math.min(S.sel > i ? S.sel - 1 : S.sel, S.pics.length - 1);
+    names(); analyse();
+  }
+
+  function renderSide() {
+    var m = S.model, sum = $('sum'), parts = $('parts'), ch = $('checks');
+    sum.textContent = ''; parts.textContent = ''; ch.textContent = '';
+    if (!m) return;
+    /* result */
+    var before = S.pics[S.base].file.size, after = before, fits = 0;
+    S.map.forEach(function (i, k) { var r = S.plan.items[k].role; if (r === 'expr') before += S.pics[i].file.size; else if (r === 'outfit') { before += S.pics[i].file.size; after += S.pics[i].file.size; fits++; } });
+    S.art.forEach(function (l) { l.forEach(function (a) { after += wholePatches() && a.whole ? a.whole.size : a.bytes; }); });
+    if (!m.patches && !fits) sum.appendChild(el('p', { className: 'lead', text: T('sum.none') }));
+    else {
+      var line = T('sum.line', { pics: m.pictures, n: m.patches, patches: SplitText.count(m.patches, 'patch') }) + (fits ? ' ' + T('sum.fits', { n: fits, outfits: SplitText.count(fits, 'outfit') }) : '');
+      sum.appendChild(el('p', { className: 'lead', text: line }));
+      if (fits) sum.appendChild(el('p', { className: 'sub', text: T('sum.looks', { n: m.expressions.length * (fits + 1) }) }));
+      var share = Math.max(0.02, after / before), saved = Math.round((1 - after / before) * 100);
+      var bars = el('dl', { className: 'bars' }, [
+        el('dt', { text: T('sum.before') }), el('dd', {}, [el('span', { className: 'bar-a' }), el('b', { text: SplitText.size(before) })]),
+        el('dt', { text: T('sum.after') }), el('dd', {}, [el('span', { className: 'bar-b' }), el('b', { text: SplitText.size(after) })])]);
+      bars.querySelector('.bar-b').style.width = 'calc((100% - 5.5em) * ' + share.toFixed(4) + ')';
+      sum.appendChild(bars);
+      if (saved > 0) sum.appendChild(el('p', { className: 'saved', text: T('sum.saved', { p: saved }) }));
+    }
+    /* parts */
+    m.parts.forEach(function (part, pi) {
+      var name = el('input', { type: 'text', name: 'part-name-' + pi, className: 'part-name', value: part.name, spellcheck: false, autocomplete: 'off', 'aria-label': T('parts.name', { n: pi + 1 }) });
+      name.addEventListener('change', function () { S.partNames[pi] = name.value.trim() || S.partNames[pi]; remodel(); render(); });
+      var strip = el('div', { className: 'chips' });
+      part.patches.forEach(function (p, k) {
+        var users = m.expressions.filter(function (e) { return e.patches.indexOf(p.name) >= 0; }).map(function (e) { return e.name; });
+        var cv = S.art[pi][k].canvas, chip = el('button', { type: 'button', className: 'chip', title: T('parts.used', { list: users.join(', ') }), 'aria-label': p.name + '. ' + T('parts.used', { list: users.join(', ') }) }, [cv, users.length > 1 ? el('span', { className: 'chip-n', text: '×' + users.length }) : null]);
+        chip.addEventListener('click', function () { select(S.map[p.from]); });
+        strip.appendChild(chip);
+      });
+      parts.appendChild(el('div', { className: 'part' }, [el('div', { className: 'part-h' }, [name, el('span', { className: 'dim', text: T('parts.size', { w: part.w, h: part.h }) })]), strip]));
+    });
+    /* checks */
+    S.checks.forEach(function (c) {
+      var li = el('li', { className: 'lv-' + c.level }, [icon(c.level), el('span', { text: c.text })]);
+      if (c.pic !== undefined) { li.tabIndex = 0; li.classList.add('go'); li.addEventListener('click', function () { select(c.pic); }); li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(c.pic); } }); }
+      ch.appendChild(li);
+    });
+    /* fine-tune */
+    $('t-auto').checked = !S.opts.threshold; $('t-range').value = S.plan.threshold; $('t-range').disabled = !S.opts.threshold; $('t-out').textContent = S.plan.threshold;
+    $('m-auto').checked = !S.opts.margin; $('m-range').value = S.plan.margin; $('m-range').disabled = !S.opts.margin; $('m-out').textContent = S.plan.margin + ' px';
+    /* clothes to try on the stage */
+    var wear = $('wear'), fitsList = S.map.filter(function (i, k) { return S.plan.items[k].role === 'outfit'; });
+    wear.hidden = !fitsList.length; wear.textContent = '';
+    if (fitsList.length) {
+      wear.appendChild(el('span', { className: 'dim', text: T('view.wear') }));
+      [-1].concat(fitsList).forEach(function (i) {
+        var b = el('button', { type: 'button', className: 'pill', 'aria-pressed': String(S.wear === i), text: i < 0 ? T('view.wear.base') : S.pics[i].label });
+        b.addEventListener('click', function () {      /* clothes are not in the close-up, so trying some on steps back to the whole picture */
+          S.wear = i; if (i >= 0 && S.zoom) { S.zoom = false; $('zoom').checked = false; }
+          if (S.view === 'diff') { S.view = 'rebuilt'; [].forEach.call($('views').children, function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-view') === 'rebuilt')); }); }
+          renderSide(); renderStage();
+        });
+        wear.appendChild(b);
+      });
+    }
+    renderExport();
+  }
+  function renderExport() {
+    var m = S.model, x = S.exp; if (!m) return;
+    if (document.activeElement !== $('x-name')) $('x-name').value = m.name;
+    [].forEach.call($('x-format').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === x.format)); });
+    $('x-renpy').hidden = x.format !== 'renpy'; $('x-by').value = x.by; $('x-mode').value = x.mode; $('x-layout').value = x.layout; $('x-mode').disabled = x.by === 'part';
+    [].forEach.call($('x-patch').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-patch') === x.patch)); b.disabled = b.getAttribute('data-patch') === 'webp' && !!S.noWebp; });
+    $('x-code').textContent = x.format === 'renpy' ? SplitEmit.renpy(m, x) : JSON.stringify(SplitEmit.manifest(m), null, 2);
+    var blocked = S.checks.some(function (c) { return c.level === 'bad'; }), empty = !m.patches && !m.outfits.length, go = $('x-go'), note = $('x-note');
+    go.disabled = !FULL || blocked || empty; note.className = 'note'; note.textContent = '';
+    if (blocked) { note.textContent = T('exp.blocked'); note.classList.add('bad'); }
+    else if (!FULL) { note.textContent = T('exp.demo') + ' '; if (BUY) note.appendChild(el('a', { href: BUY, target: '_blank', rel: 'noopener', text: T('exp.buy') })); }
+  }
+  function render() { renderList(); renderSide(); renderStage(); }
+
+  /* ---------- wiring ---------- */
+  function wire() {
+    var drop = $('drop'), over = 0;
+    $('pick').addEventListener('click', function () { $('file').click(); });
+    $('add').addEventListener('click', function () { $('file').click(); });
+    $('file').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
+    $('clear').addEventListener('click', reset);
+    $('sample').addEventListener('click', function () { $('sample').disabled = true; SplitSample.files().then(function (f) { $('sample').disabled = false; add(f, true); }); });
+    window.addEventListener('dragenter', function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') >= 0) { over++; document.body.classList.add('dragging'); } });
+    window.addEventListener('dragleave', function () { over = Math.max(0, over - 1); if (!over) document.body.classList.remove('dragging'); });
+    window.addEventListener('dragover', function (e) { e.preventDefault(); });
+    window.addEventListener('drop', function (e) { e.preventDefault(); over = 0; document.body.classList.remove('dragging'); if (e.dataTransfer && e.dataTransfer.files.length) add(e.dataTransfer.files); });
+    $('lang').addEventListener('click', function () { SplitText.lang = SplitText.lang === 'zh' ? 'en' : 'zh'; renderStatic(); if (S.plan) { remodel(); render(); } });
+
+    $('views').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      S.view = b.getAttribute('data-view'); [].forEach.call($('views').children, function (c) { c.setAttribute('aria-pressed', String(c === b)); }); renderStage();
+    });
+    $('lines').addEventListener('change', function (e) { S.lines = e.target.checked; renderStage(); });
+    $('zoom').addEventListener('change', function (e) { S.zoom = e.target.checked; renderStage(); });
+    var frame = $('frame');
+    function peek(on) { if (S.peek === on || S.view !== 'rebuilt') return; S.peek = on; renderStage(); }
+    frame.addEventListener('pointerdown', function (e) { if (e.button === 0) peek(true); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { frame.addEventListener(n, function () { peek(false); }); });
+
+    $('t-auto').addEventListener('change', function (e) { S.opts.threshold = e.target.checked ? 0 : +$('t-range').value; analyse(); });
+    $('t-range').addEventListener('input', function (e) { $('t-out').textContent = e.target.value; });
+    $('t-range').addEventListener('change', function (e) { S.opts.threshold = +e.target.value; analyse(); });
+    $('m-auto').addEventListener('change', function (e) { S.opts.margin = e.target.checked ? 0 : +$('m-range').value; S.partNames = []; replan(); });
+    $('m-range').addEventListener('input', function (e) { $('m-out').textContent = e.target.value + ' px'; });
+    $('m-range').addEventListener('change', function (e) { S.opts.margin = +e.target.value; S.partNames = []; replan(); });
+
+    $('x-name').addEventListener('change', function (e) { S.exp.name = e.target.value.trim() || S.exp.name; S.exp.named = true; remodel(); renderExport(); e.target.value = S.model.name; });
+    $('x-format').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.exp.format = b.getAttribute('data-format'); remodel(); renderSide(); whole(); } });
+    $('x-patch').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.disabled && S.exp.patch !== b.getAttribute('data-patch')) { S.exp.patch = b.getAttribute('data-patch'); replan(); } });
+    ['by', 'mode', 'layout'].forEach(function (k) { $('x-' + k).addEventListener('change', function (e) { S.exp[k] = e.target.value; remodel(); renderSide(); whole(); }); });
+    $('x-go').addEventListener('click', function () {
+      if (!FULL || !S.model) return;
+      var go = $('x-go'), note = $('x-note'); go.disabled = true; note.className = 'note'; note.textContent = T('exp.busy');
+      window.SplitExport.pack({ model: S.model, format: S.exp.format, options: S.exp, width: S.w, height: S.h, art: S.art, body: S.pics[S.base].file, outfit: function (from) { return S.pics[S.map[from]].file; }, lang: SplitText.lang })
+        .then(function (z) {
+          var url = URL.createObjectURL(z.blob), a = el('a', { href: url, download: z.name });
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+          note.textContent = T('exp.done', { name: z.name, size: SplitText.size(z.blob.size) }); note.classList.add('good'); go.disabled = false;
+        }, function (err) { note.textContent = String(err && err.message || err); note.classList.add('bad'); go.disabled = false; });
+    });
+  }
+  renderStatic(); wire();
+  if (/[?&]sample(&|=|$)/.test(location.search)) $('sample').click();      /* a link can open the page with the sample already split */
+  window.SplitApp = { get state() { return S; }, get one() { return ONE; }, add: add, reset: reset, compose: compose, focus: focus };      /* for the tests */
+})();
+</script>
+</body>
+</html>
