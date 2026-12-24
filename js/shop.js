@@ -61,16 +61,16 @@ function follow() {
 }
 
 // ---------- the ways to reach us: data/links.json, the same file the front page reads ----------
-// { group: "contact", label, url, show?, note?, note_zh?, note_ja? }
+// { group: "contact", label, url, show?, note?, note_zh?, note_ja? }; a name with no address has `copy` in place of `url`
 export async function reach(url) {
-  try { const r = await fetch(url); const l = r.ok ? await r.json() : []; return (Array.isArray(l) ? l : []).filter(x => x && x.group === 'contact' && x.url); }
+  try { const r = await fetch(url); const l = r.ok ? await r.json() : []; return (Array.isArray(l) ? l : []).filter(x => x && x.group === 'contact' && (x.url || x.copy)); }
   catch (err) { return []; }
 }
-export const shown = l => l.show || String(l.url).replace(/^mailto:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+export const shown = l => l.show || l.copy || String(l.url).replace(/^mailto:/, '').replace(/^https?:\/\//, '').replace(/\/$/, '');
 export const noteOf = (l, lang) => (lang === 'zh' && l.note_zh) || (lang === 'ja' && l.note_ja) || l.note || '';
 export function outward(a, url) { a.href = url; if (/^https?:/.test(url)) { a.target = '_blank'; a.rel = 'noopener'; } return a; }
 export function drawReach(ul, list) {
   if (!ul || !list.length) return;
   ul.textContent = '';
-  for (const l of list) { const li = el('li'); li.append(outward(el('a', '', l.label), l.url)); ul.append(li); }
+  for (const l of list.filter(x => x.url)) { const li = el('li'); li.append(outward(el('a', '', l.label), l.url)); ul.append(li); }
 }

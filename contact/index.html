@@ -57,10 +57,20 @@ function draw() {
   if (!list.length) return;                       // nothing came: the line written in the page stays
   const ul = $('#ways'); ul.textContent = '';
   for (const l of list) {
-    const li = el('li'), a = outward(el('a', 'way'), l.url);
+    const li = el('li'), a = l.url ? outward(el('a', 'way'), l.url) : el('button', 'way');
     a.append(el('span', 'w-t', l.label), el('span', 'w-a', shown(l)), el('span', 'w-l', noteOf(l, lang)));
-    a.insertAdjacentHTML('beforeend', ARROW); li.append(a); ul.append(li);
+    if (l.url) a.insertAdjacentHTML('beforeend', ARROW); else copies(a, l.copy);
+    li.append(a); ul.append(li);
   }
+}
+// a name with no address to open: the row copies it
+const DONE = { en: 'Copied', zh: '已複製', ja: 'コピーしました' };
+function copies(b, name) {
+  b.type = 'button'; const note = b.querySelector('.w-l'); note.setAttribute('aria-live', 'polite');
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(name); note.textContent = DONE[lang] || DONE.en; }
+    catch (err) { getSelection().selectAllChildren(b.querySelector('.w-a')); }
+  });
 }
 start({ text: TEXT, onLang(v) { lang = v; draw(); } });
 reach('../data/links.json').then(l => { list = l; draw(); });
