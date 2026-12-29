@@ -20,9 +20,9 @@ async function onward(i) {
   G.wipeCol = SCENES[11].pal.bg; await anim(1300, q => { G.wipe = q; });
   if (me !== G.rid) return;
   G.sc = SCENES[11]; document.body.style.setProperty('--ink', '#e3e8f1'); document.body.style.setProperty('--top', '#e3e8f1'); document.body.style.background = '#101a2b';
-  $('rlike').textContent = p[0]; $('rwhy').textContent = p[1]; $('rhow').textContent = p[2];
+  put($('rlike'), p[0]); put($('rwhy'), p[1]); put($('rhow'), p[2]);
   const ol = $('rsteps'); ol.textContent = '';
-  for (const [n, at] of STEPS) { const li = document.createElement('li'); li.textContent = n; if (at <= k) li.className = 'got'; ol.appendChild(li); }
+  for (const [n, at] of STEPS) { const li = document.createElement('li'); put(li, n); if (at <= k) li.className = 'got'; ol.appendChild(li); }
   $('recap').classList.add('on'); $('recap').scrollTop = 0;
   await anim(1100, q => { G.wipe = 1 - q; });
   await new Promise(r => { $('rgo').onclick = () => { $('rgo').onclick = null; A.tap(); r(); }; });

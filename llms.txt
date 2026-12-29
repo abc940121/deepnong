@@ -2,7 +2,7 @@
 > The way in is the way through. Products by dan0203.
 
 ## Products
-- [How Far 多遠](https://deepnong.com/how-far/): free browser story-game in Traditional Chinese, about 20 minutes. The player measures the distance to a smudge of light by hand, step by step, the way real people did.
+- [How Far 多遠](https://deepnong.com/how-far/): free browser story-game in English and Traditional Chinese, about 20 minutes. The player measures the distance to a smudge of light by hand, step by step, the way real people did.
 - [Polygon Rain](https://abc940121.github.io/polygon-rain/): free browser game. Merge falling shapes before they overflow.
 - [Sprite Splitter](https://deepnong.com/sprite-splitter/): paid tool for visual novel makers, US$9, one payment. Turns the expression pictures of a character into one body, small patches and Ren'Py code, checked to the pixel. Runs as an AI agent skill. Bought on that page (checkout by itch.io: card or PayPal, no account needed) or at https://deepnong.itch.io/sprite-splitter
 

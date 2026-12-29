@@ -238,11 +238,12 @@ SCENES[2] = {
     anim(900, k => { this.a = 1 - k; }).then(() => anim(900, k => { this.b = k; }));
     await say('可是影子不等於地球。', 2600); this.mode = 'cone'; say('地球該有多大？');
     help('上下拖，改變地球的大小。', '看下面那一格。月亮的影子走了一樣遠，變細了多少？', '兩個影子，要瘦得一樣多。');
+    this.moved = false;
     for (; ;) {
-      this.moved = false; await commit(() => this.moved && !P && this.E > 1.6);
+      await commit(() => this.moved && !P && this.E > 1.6);
       const d = this.E - this.k;
       if (Math.abs(d - 1) < .2) break;
-      A.low();
+      this.moved = false; A.low();
       await say(Math.abs(d) < .25 ? '影子沒有變細？可是下面那個，細到只剩一點。' : d < 1 ? '上面的影子，瘦得比下面少。' : '上面的影子，瘦得比下面多。', 2600);
     }
     help(); this.mode = 'wait'; A.good(); await say(`地球，是 ${this.E.toFixed(1)} 個月亮寬。`, 2800);

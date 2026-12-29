@@ -2,23 +2,22 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>多遠 | Deepnong</title>
-<meta name="description" content="一個可以玩的故事，大約二十分鐘。你抬頭看見一團光，想知道它有多遠，然後用自己的手，一段一段量過去。免費，不用安裝。">
+<title>How Far 多遠 | Deepnong</title>
+<meta name="description" content="A story you play, about twenty minutes. You look up at a smudge of light, wonder how far it is, and measure your way there by hand. Free, nothing to install. English and Chinese. 一個可以玩的故事，大約二十分鐘。你抬頭看見一團光，想知道它有多遠，然後用自己的手，一段一段量過去。免費，不用安裝。">
 <meta name="theme-color" content="#0c1626">
 <link rel="canonical" href="https://deepnong.com/how-far/">
-<meta property="og:title" content="多遠">
-<meta property="og:description" content="一個可以玩的故事，大約二十分鐘。你抬頭看見一團光，想知道它有多遠，然後用自己的手，一段一段量過去。免費，不用安裝。">
+<meta property="og:title" content="How Far 多遠">
+<meta property="og:description" content="A story you play, about twenty minutes. You look up at a smudge of light, wonder how far it is, and measure your way there by hand. Free, nothing to install. English and Chinese.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepnong.com/how-far/">
 <meta property="og:site_name" content="Deepnong">
-<meta property="og:locale" content="zh_TW">
 <meta property="og:image" content="https://deepnong.com/how-far/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23040507'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffb866'/%3E%3C/svg%3E">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"多遠","alternateName":"How Far","description":"一個可以玩的故事，大約二十分鐘。你抬頭看見一團光，想知道它有多遠，然後用自己的手，一段一段量過去。免費，不用安裝。","url":"https://deepnong.com/how-far/","image":"https://deepnong.com/how-far/og.jpg","inLanguage":"zh-Hant","gamePlatform":"Web browser","isAccessibleForFree":true,"author":{"@type":"Organization","name":"Deepnong","url":"https://deepnong.com/"}}
+{"@context":"https://schema.org","@type":"VideoGame","name":"How Far","alternateName":"多遠","description":"A story you play, about twenty minutes. You look up at a smudge of light, wonder how far it is, and measure your way there by hand. Free, nothing to install. English and Chinese.","url":"https://deepnong.com/how-far/","image":"https://deepnong.com/how-far/og.jpg","inLanguage":["en","zh-Hant"],"gamePlatform":"Web browser","isAccessibleForFree":true,"author":{"@type":"Organization","name":"Deepnong","url":"https://deepnong.com/"}}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #ff8a72;outline-offse
 #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#eef2f8;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s;text-align:center;padding:24vh 20px 0}
 #title.on{opacity:1;visibility:visible}
 h1{font-size:clamp(64px,19vw,112px);font-weight:700;margin:0;line-height:1;letter-spacing:.12em;padding-left:.12em}
-#title p{font-size:16px;margin:18px 0 26px;opacity:.8;line-height:1.6}
+#title p{text-wrap:balance;font-size:16px;margin:18px 0 26px;opacity:.8;line-height:1.6}
 #title div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #title button{color:#eef2f8}#start{background:#e8402a!important;border-color:#e8402a!important}
 #leave{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:min(92vw,520px);display:none;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -60,6 +59,14 @@ h1{font-size:clamp(64px,19vw,112px);font-weight:700;margin:0;line-height:1;lette
 #leave input{flex:1 1 100%;min-width:0;height:48px;border-radius:10px;border:1.5px solid rgba(227,232,241,.5);background:#101c30;color:#eef2f8;font:inherit;font-size:18px;padding:0 14px;text-align:center;user-select:text;-webkit-user-select:text}
 #leave button{min-height:44px}
 #leave button[type=submit]{background:#e8402a;border-color:#e8402a;color:#fff}
+#title #langs{margin-top:22px;display:flex;gap:4px}
+#title #langs button{border:0;background:none;min-height:44px;padding:0 14px;font-size:16px;opacity:.6;border-radius:22px}
+#title #langs button[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:#e8402a}
+#top #lang{font-size:16px}
+:lang(en) h1{font-size:clamp(52px,15vw,100px);letter-spacing:0;padding-left:0}
+:lang(en) #cap{max-width:calc(100vw - 170px)}:lang(en) #who{line-height:1.15}
+:lang(en) #say{font-size:clamp(17px,4.6vw,21px);line-height:1.36}
+:lang(en) #recap p{line-height:1.6}
 #home{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#eef2f8;opacity:.6;font-size:15px;padding:12px;text-decoration:none}#home:hover{opacity:1}
 #sig{position:fixed;right:20px;bottom:20px;color:#e3e8f1;font-size:16px;opacity:0;transition:opacity 3s;pointer-events:none}
 #sig.on{opacity:.65}
@@ -81,14 +88,15 @@ h1{font-size:clamp(64px,19vw,112px);font-weight:700;margin:0;line-height:1;lette
 <body>
 <canvas id="cv" aria-label="多遠"></canvas>
 <div id="cap"><div id="when"></div><div id="who"></div></div>
-<div id="top"><button type="button" id="hint" aria-label="提示">？</button><button type="button" id="sound" aria-label="聲音開關">♪</button></div>
+<div id="top"><button type="button" id="lang">EN</button><button type="button" id="hint" data-a="提示" aria-label="提示">？</button><button type="button" id="sound" data-a="聲音開關" aria-label="聲音開關">♪</button></div>
 <div id="say" role="status" aria-live="polite"></div>
-<div id="bar"><span id="pick"></span><button type="button" id="go">就這樣</button></div>
-<form id="leave"><input id="line" maxlength="60" autocomplete="off" placeholder="留一句話給下一個人" aria-label="留一句話給下一個人"><button type="submit">接過來</button><button type="button" id="none">不留話，只接過來</button></form>
-<section id="recap" aria-label="白話說一次"><div><h2 id="rlike"></h2><p id="rwhy"></p><p id="rhow"></p><ol id="rsteps" aria-label="量到哪裡了"></ol><button type="button" id="rgo">繼續</button></div></section>
+<div id="bar"><span id="pick"></span><button type="button" id="go" data-t="就這樣">就這樣</button></div>
+<form id="leave"><input id="line" maxlength="60" autocomplete="off" placeholder="留一句話給下一個人" data-a="留一句話給下一個人" aria-label="留一句話給下一個人"><button type="submit" data-t="接過來">接過來</button><button type="button" id="none" data-t="不留話，只接過來">不留話，只接過來</button></form>
+<section id="recap" data-a="白話說一次" aria-label="白話說一次"><div><h2 id="rlike"></h2><p id="rwhy"></p><p id="rhow"></p><ol id="rsteps" data-a="量到哪裡了" aria-label="量到哪裡了"></ol><button type="button" id="rgo" data-t="繼續">繼續</button></div></section>
 <div id="sig">— Clear</div>
-<button type="button" id="again">從頭再量一次</button>
-<div id="title"><h1>多遠</h1><p>大約二十分鐘，適合晚上，開聲音</p><div><button type="button" id="start">開始</button><button type="button" id="cont" hidden>接著量</button></div><a id="home" href="../">Deepnong</a></div>
+<button type="button" id="again" data-t="從頭再量一次">從頭再量一次</button>
+<div id="title"><h1 data-t="多遠">多遠</h1><p data-t="大約二十分鐘，適合晚上，開聲音">大約二十分鐘，適合晚上，開聲音</p><div><button type="button" id="start" data-t="開始">開始</button><button type="button" id="cont" data-t="接著量" hidden>接著量</button></div><nav id="langs" aria-label="Language"><button type="button" data-lang="zh" lang="zh-Hant">中文</button><button type="button" data-lang="en" lang="en">English</button></nav><a id="home" href="../">Deepnong</a></div>
+<script src="i18n.js"></script>
 <script src="core.js"></script>
 <script src="audio.js"></script>
 <script src="people.js"></script>
@@ -99,11 +107,13 @@ h1{font-size:clamp(64px,19vw,112px);font-weight:700;margin:0;line-height:1;lette
 <script src="recap.js"></script>
 <script>
 {
-  load(); resize();
+  load(); resize(); drawLang();
+  $('lang').onclick = () => setLang(LANG === 'zh' ? 'en' : 'zh');
+  for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => setLang(b.dataset.lang);
   const at = G.ch;
   const begin = () => { A.wake(); SCENES[0].started = true; };
   $('start').onclick = () => { G.m = {}; G.done = false; begin(); };
-  if (at > 0) { $('cont').hidden = false; $('start').textContent = '從頭開始'; $('start').id = 'fresh'; $('cont').id = 'start'; const s = $('start'); s.onclick = () => { A.wake(); $('title').classList.remove('on'); go(at); }; }
+  if (at > 0) { $('cont').hidden = false; put($('start'), '從頭開始'); $('start').id = 'fresh'; $('cont').id = 'start'; const s = $('start'); s.onclick = () => { A.wake(); $('title').classList.remove('on'); go(at); }; }
   $('hint').onclick = () => { if (!hints.length) return; $('hint').classList.remove('call'); hintAt = G.t; say(hints[Math.min(hintI, hints.length - 1)], 0); hintI = (hintI + 1) % hints.length; };
   $('sound').onclick = () => { A.wake(); $('sound').classList.toggle('off', !A.mute()); };
   $('again').onclick = () => { $('again').classList.remove('on'); $('sig').classList.remove('on'); G.m = {}; G.done = false; SCENES[0].started = true; go(0); };

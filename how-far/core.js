@@ -73,18 +73,19 @@ function paint() {
 let sayT = 0;
 function say(t, hold) {
   const el = $('say'); el.classList.remove('on'); clearTimeout(sayT);
-  sayT = setTimeout(() => { el.textContent = t; if (t) el.classList.add('on'); }, 160);
-  return read(hold == null ? 1100 + t.length * 125 : hold);
+  sayT = setTimeout(() => { put(el, t); if (t) el.classList.add('on'); }, 160);
+  const zh = LANG === 'zh', n = tr(t).length, need = zh ? 1100 + n * 125 : 1100 + n * 55;
+  return read(hold == null ? need : zh || hold < 1500 ? hold : Math.max(hold, need));
 }
 const hush = () => say('', 0);
-function place(when, who) { $('when').textContent = when || ''; $('who').textContent = who || ''; $('cap').classList.toggle('on', !!(when || who)); }
+function place(when, who) { put($('when'), when || ''); put($('who'), who || ''); $('cap').classList.toggle('on', !!(when || who)); }
 let hints = [], hintI = 0, hintAt = 0;
 function help(...h) { hints = h; hintI = 0; $('hint').classList.toggle('on', h.length > 0); $('hint').classList.remove('call'); hintAt = G.t; }
 setInterval(() => { if (hints.length && G.t - hintAt > 50) $('hint').classList.add('call'); }, 1000);
 
 /* 「就這樣」：做得差不多才會出現 */
 function commit(ok, label = '就這樣') {
-  const b = $('go'); b.textContent = label;
+  const b = $('go'); put(b, label);
   return new Promise(res => {
     let done = false;
     b.onclick = () => { if (done || !b.classList.contains('on')) return; done = true; b.classList.remove('on'); A.tap(); res(); };
@@ -94,7 +95,7 @@ function commit(ok, label = '就這樣') {
 function choose(list) {
   const box = $('pick'); box.textContent = '';
   return new Promise(res => {
-    list.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { box.textContent = ''; A.tap(); res(i); }; box.appendChild(b); });
+    list.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; put(b, t); b.onclick = () => { box.textContent = ''; A.tap(); res(i); }; box.appendChild(b); });
   });
 }
 
@@ -120,7 +121,7 @@ cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lif
 function line(x1, y1, x2, y2, col, w = 1.5, dash) { c.strokeStyle = col; c.lineWidth = w; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); if (dash) c.setLineDash([]); }
 function disc(x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.fill(); }
 function ring(x, y, r, col, w = 1.5) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.stroke(); }
-function txt(s, x, y, col, size = 15, al = 'center') { c.fillStyle = col; c.font = `${size}px "LXGW WenKai TC","Noto Serif TC",serif`; c.textAlign = al; c.textBaseline = 'middle'; c.fillText(s, x, y); }
+function txt(s, x, y, col, size = 15, al = 'center') { c.fillStyle = col; c.font = `${size}px "LXGW WenKai TC","Noto Serif TC",serif`; c.textAlign = al; c.textBaseline = 'middle'; c.fillText(tr(s), x, y); }
 function lens(x, y, r, bg, edge, f) { c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = bg; c.fill(); c.save(); c.clip(); f(); c.restore(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = edge; c.lineWidth = 3; c.stroke(); c.restore(); }
 function glow(x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); c.save(); c.globalAlpha *= a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); }
 function ground(col, bump = 10) { c.fillStyle = col; c.beginPath(); c.moveTo(0, Y(1) + bump * .4); c.quadraticCurveTo(G.W * .35, Y(1) - bump, G.W, Y(1) + bump * .3); c.lineTo(G.W, G.H); c.lineTo(0, G.H); c.fill(); }
